@@ -38,7 +38,7 @@ def render(path,title,desc,body,faq):
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');
 (function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","{CLARITY}");</script>
 <script type="application/ld+json">{json.dumps(schema)}</script>
-<link rel="stylesheet" href="/style.css"></head><body>
+<link rel="stylesheet" href="/style.css?v=20261225c"></head><body>
 <header><a class="brand" href="/">Human Design Chart</a><nav>{nav}</nav></header>
 <main>{body}{faq_html}</main>
 <footer><div class="cols">
@@ -67,9 +67,9 @@ FORM="""<form id="chart-form" class="tool">
 <p class="fine">Free · no sign-up · no email · calculated locally in your browser. If you were born during daylight saving time, pick the offset that was in effect (e.g. New York summer = UTC-4).</p>
 </form><div id="result" aria-live="polite"></div>"""
 REL_CARDS="""<div class="rel-grid">
-<a class="rel-card" href="/parent-child/"><span class="rel-tag">Parent–Child Connection</span><b>Parent &amp; Child</b><span>Why your child reacts the way they do — and how to guide them by their design, not against it.</span><em>Free preview · Full report $9.90</em></a>
-<a class="rel-card" href="/couple/"><span class="rel-tag">Romantic Resonance</span><b>Couple Compatibility</b><span>Your electromagnetic channels, friction points and how each of you is designed to decide together.</span><em>Free preview · Full report $9.90</em></a>
-<a class="rel-card" href="/business-partner/"><span class="rel-tag">Business Synergy</span><b>Business Partners</b><span>Who should decide, who should sell, who should build — role fit and money themes between partners.</span><em>Free preview · Full report $9.90</em></a>
+<a class="rel-card" href="/parent-child/"><span class="rel-tag">Parent–Child Connection</span><b>Parent &amp; Child</b><span>Why your child reacts the way they do — and how to guide them by their design, not against it.</span><em>Free preview · Full report $9.90</em><span class="rel-cta">Start free preview →</span></a>
+<a class="rel-card" href="/couple/"><span class="rel-tag">Romantic Resonance</span><b>Couple Compatibility</b><span>Your electromagnetic channels, friction points and how each of you is designed to decide together.</span><em>Free preview · Full report $9.90</em><span class="rel-cta">Start free preview →</span></a>
+<a class="rel-card" href="/business-partner/"><span class="rel-tag">Business Synergy</span><b>Business Partners</b><span>Who should decide, who should sell, who should build — role fit and money themes between partners.</span><em>Free preview · Full report $9.90</em><span class="rel-cta">Start free preview →</span></a>
 </div>"""
 # HOME
 type_cards="".join(f'<a class="tile" href="/types/{k}/"><b>{esc(v["name"])}</b><span>{esc(v["share"])} · {esc(v["strategy"])}</span></a>' for k,v in TYPES.items())
@@ -81,9 +81,10 @@ add("/","Free Human Design Chart Calculator — No Email, Instant Bodygraph",
 <p class="lede">Enter your birth date, time and place to get your full bodygraph — type, strategy, inner authority, profile, centers, channels and gates. Free, no email, nothing uploaded.</p>
 <ul class="hero-points"><li>Full chart, not a teaser</li><li>Calculated in your browser</li><li>Then explore relationship reports</li></ul>
 </div><div class="hero-tool">{FORM}</div></section>
-<section class="rel-section"><h2>Relationship reports — see how two charts connect</h2>
-<p class="lede">The paid tools from our original synastry suite are back: free preview first, full written report $9.90 one-time (included in Yearly).</p>
-{REL_CARDS}</section>
+<section class="rel-section rel-grand"><p class="eyebrow">★ Our signature relationship tests</p><h2>Two charts together create a third dynamic</h2>
+<p class="lede">Your own chart is only half the story. Put two charts together and you can see exactly where you spark, where you clash, and where one of you keeps conditioning the other — as a parent, as a couple, or as business partners. These are the three relationship tests our readers come back for: run the free preview in two minutes, then unlock the full written report for $9.90 one-time (included in Yearly).</p>
+{REL_CARDS}
+<p class="rel-note">Free preview shows your electromagnetic, compromise and dominance channels — no email, no account. Full report $9.90 · Yearly plan includes all three.</p></section>
 <section class="card"><h2>What you get, free</h2><p>Your <a href="/types/">type</a> and strategy, <a href="/authorities/">inner authority</a>, <a href="/profiles/">profile</a>, definition, all nine <a href="/centers/">centers</a> (defined or open), every defined <a href="/channels/">channel</a>, and your 26 personality and design <a href="/gates/">gate</a> activations. Most calculators hide half of this behind an email form; here the whole chart is the free product, and paid plans only add interpretation.</p></section>
 <section><h2>The five Human Design types</h2><div class="grid">{type_cards}</div></section>
 <section class="card"><h2>New to Human Design?</h2><p>Start with <a href="/what-is-human-design/">what Human Design is</a>, then read <a href="/chart-reading/">how to read your chart</a> in the right order: type first, authority second, profile third, details last. Comparing two charts? Use the free <a href="/compatibility/">compatibility tool</a>.</p></section>""",
