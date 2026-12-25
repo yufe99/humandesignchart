@@ -45,7 +45,7 @@ def render(path,title,desc,body,faq):
 <div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a></div>
 <div><b>Learn</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a></div>
 <div><b>Library</b><a href="/gates/">64 Gates</a><a href="/channels/">36 Channels</a><a href="/library/">Library</a><a href="/blog/">Blog</a></div>
-<div><b>Site</b><a href="/pricing/">Pricing</a><a href="/account/">Account</a><a href="/refund/">Refunds</a><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+<div><b>Site</b><a href="/pricing/">Pricing</a><a href="/account/">Account</a><a href="/refund/">Refund Policy</a><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></div>
 </div><p>Contact: <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a></p>
 <p class="fine">Human Design is a contemplative self-reflection system, not a science and not medical, psychological or financial advice. Your birth data is calculated in your browser and never uploaded.</p>
 </footer><script src="/hd.js"></script><script src="/app.js"></script><script src="/account.js"></script></body></html>"""
@@ -389,10 +389,16 @@ add("/contact/","Contact — Human Design Chart",
 <p>For chart questions, include your birth date, time and timezone offset — never send documents or passwords.</p></section>""")
 add("/privacy/","Privacy Policy — Human Design Chart",
  "Privacy policy: birth data calculated locally, analytics cookies, contact email.",
- """<h1>Privacy Policy</h1><section class="card"><p><b>Birth data.</b> Charts are calculated entirely in your browser. We do not receive, store or sell your birth date, time or place.</p>
-<p><b>Analytics.</b> We use Google Analytics and Microsoft Clarity to understand aggregate traffic; they set cookies and process usage data under their own policies.</p>
-<p><b>Email.</b> If you write to hello@humandesignchart.online we use your address only to reply.</p>
-<p><b>Account.</b> Paid reports and Pro use Google sign-in; we store your email, name, plan, expiry and unlocked reports in our database to provide access.</p><p><b>Payments.</b> Checkout is processed by Waffo; we never see or store card numbers.</p></section>""")
+ """<h1>Privacy Policy</h1><section class="card"><p><i>Effective 25 December 2026. This Privacy Policy explains what data humandesignchart.online collects, why, and your rights. Contact: hello@humandesignchart.online.</i></p>
+<p><b>Birth data.</b> Charts are calculated entirely in your browser. We do not receive, store or sell your birth date, time or place.</p>
+<p><b>Account data.</b> Paid reports and Pro use Google sign-in. We store your email address, name, plan, expiry date and unlocked reports in our database solely to provide access to what you bought. We do not receive your Google password.</p>
+<p><b>Payments.</b> Checkout is processed by Waffo, our payment provider and merchant of record. Waffo collects payment details under its own privacy policy; we never see or store card numbers. We receive order status, amount and your email to activate access and handle refunds.</p>
+<p><b>Analytics and cookies.</b> We use Google Analytics and Microsoft Clarity to understand aggregate traffic; they set cookies and process usage data (pages viewed, device, approximate location) under their own policies. A session cookie keeps you signed in. You can block cookies in your browser; free charts still work.</p>
+<p><b>Email.</b> If you write to hello@humandesignchart.online we use your address only to reply and to process cancellation or refund requests.</p>
+<p><b>Retention and deletion.</b> Account data is kept while your account or plan is active. Email hello@humandesignchart.online to request access, correction or deletion of your data; we delete account records within 30 days except records we must keep for tax or fraud prevention.</p>
+<p><b>Sharing.</b> We do not sell personal data. Data is shared only with the processors named above (Google sign-in and analytics, Microsoft Clarity, Waffo payments, Cloudflare hosting) as needed to run the site.</p>
+<p><b>Children.</b> The service is for adults; we do not knowingly collect data from children under 16.</p>
+<p><b>Changes.</b> Material changes will be posted on this page with a new effective date. Questions: hello@humandesignchart.online. See also our <a href="/terms/">Terms of Service</a> and <a href="/refund/">Refund Policy</a>.</p></section>""")
 add("/terms/","Terms of Use — Human Design Chart",
  "Terms of use: entertainment and self-reflection only; $9.90 single reports, Pro $6.99/month or $49/year auto-renewing, cancel by email.",
  """<h1>Terms of Use</h1><section class="card"><p>This site provides Human Design charts and educational content for self-reflection and entertainment. Human Design is not a science; nothing here is medical, psychological, legal or financial advice, and no outcome is promised.</p>
