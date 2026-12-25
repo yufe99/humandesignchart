@@ -24,6 +24,7 @@ GOOGLE_CLIENT_ID = ""
 # Secrets (Pages project, never in this file, set one at a time):
 #   GOOGLE_CLIENT_SECRET / SESSION_SECRET (set 2026-12-25)
 #   WAFFO_TEST_PRIVATE_KEY (test) / WAFFO_PRIVATE_KEY (prod)
+#   SENSENOVA_API_KEY (日日新 Token Plan, report LLM; template fallback without it)
 #   wrangler pages secret put <NAME> --project-name humandesignchart
 
 [[kv_namespaces]]
