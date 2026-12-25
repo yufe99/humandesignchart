@@ -51,3 +51,30 @@ main{max-width:1180px;padding:0 1.4rem 2rem}
 .funnel-note{background:#1b1035;color:#efe9ff;border-radius:16px;padding:1.6rem 1.8rem;margin:1.4rem 0}
 .funnel-note b{color:#f5c542}.funnel-note a{color:#f5c542;font-weight:700}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding:3.4rem 1.4rem 3.8rem;gap:2rem}.hero h1{font-size:2.7rem}.hero .lede{font-size:1.15rem}header{padding:1rem 1.2rem}}
+
+/* --- Grand hero + relationship section v2 (2026-12-25) --- */
+header{padding:1.6rem 2.6rem;gap:2rem}header a{font-size:1.12rem;margin-right:1.5rem}.brand{font-size:1.8rem}
+main{max-width:1280px}
+.hero{padding:7.5rem max(1.6rem,calc(50vw - 640px)) 8rem;gap:4rem;margin-bottom:3.4rem}
+.hero h1{font-size:5.3rem;line-height:1.02;margin:1rem 0 1.6rem}
+.hero .lede{font-size:1.48rem;line-height:1.6;max-width:38rem}
+.eyebrow{font-size:.95rem}
+.hero-points li{font-size:1.05rem;padding:.6rem 1.25rem}
+.hero-tool .tool{padding:2.6rem;border-radius:24px;gap:1.2rem}
+.hero-tool .tool label{font-size:1.08rem}
+.hero-tool .tool input,.hero-tool .tool select{padding:1rem;font-size:1.1rem}
+.hero-tool .tool button{padding:1.25rem;font-size:1.3rem;border-radius:14px}
+.rel-grand{background:linear-gradient(160deg,#1b1035,#3b1d6e);color:#fff;border-radius:28px;padding:4rem 3.4rem;margin:3.4rem 0;box-shadow:0 30px 70px #1b103533}
+.rel-grand h2{font-size:3rem;line-height:1.12;margin:.8rem 0 1.2rem;max-width:52rem}
+.rel-grand .lede{color:#e6defc;font-size:1.3rem;max-width:62rem}
+.rel-grand .rel-grid{gap:1.6rem;margin:2.4rem 0 1.6rem}
+.rel-grand .rel-card{padding:2.4rem;border-radius:22px;gap:.8rem;border:0}
+.rel-card b{font-size:1.75rem;line-height:1.2}
+.rel-card span{font-size:1.08rem}
+.rel-cta{display:block!important;margin-top:.9rem;background:#f5c542;color:#1b1035!important;font-weight:900;font-size:1.18rem;text-align:center;padding:1.05rem 1.2rem;border-radius:14px}
+.rel-card:hover .rel-cta{background:#ffd75e}
+.rel-note{color:#cfc6ea;font-size:1.02rem;margin:0}
+@media(max-width:860px){header{padding:1.2rem 1.4rem}.brand{font-size:1.45rem}header a{font-size:1rem;margin-right:1rem}
+.hero{padding:4.2rem 1.5rem 4.6rem;gap:2.4rem}.hero h1{font-size:3.3rem}.hero .lede{font-size:1.22rem}
+.rel-grand{padding:2.6rem 1.5rem;border-radius:22px}.rel-grand h2{font-size:2.2rem}.rel-grand .lede{font-size:1.12rem}}
+header nav{display:flex;flex-wrap:wrap;gap:.4rem 0}
