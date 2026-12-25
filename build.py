@@ -15,8 +15,8 @@ def slug_profile(p): return p.replace('/','-')
 pages=[]  # (path,title,desc,body,extra_head)
 def add(path,title,desc,body,faq=None):
     pages.append((path,title,desc,body,faq or []))
-NAV=[("Chart","/"),("Types","/types/"),("Profiles","/profiles/"),("Authority","/authorities/"),
-("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Compatibility","/compatibility/"),("Pricing","/pricing/")]
+NAV=[("Chart","/"),("Relationships","/relationships/"),("Types","/types/"),("Profiles","/profiles/"),("Authority","/authorities/"),
+("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Pricing","/pricing/")]
 def render(path,title,desc,body,faq):
     canonical=BASE+path
     faq_html=""
@@ -42,7 +42,7 @@ def render(path,title,desc,body,faq):
 <header><a class="brand" href="/">Human Design Chart</a><nav>{nav}</nav></header>
 <main>{body}{faq_html}</main>
 <footer><div class="cols">
-<div><b>Tools</b><a href="/">Free chart calculator</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a></div>
+<div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a></div>
 <div><b>Learn</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a></div>
 <div><b>Library</b><a href="/gates/">64 Gates</a><a href="/channels/">36 Channels</a><a href="/library/">Library</a><a href="/blog/">Blog</a></div>
 <div><b>Site</b><a href="/pricing/">Pricing</a><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
@@ -66,13 +66,24 @@ FORM="""<form id="chart-form" class="tool">
 <button type="submit">Get my free chart</button>
 <p class="fine">Free · no sign-up · no email · calculated locally in your browser. If you were born during daylight saving time, pick the offset that was in effect (e.g. New York summer = UTC-4).</p>
 </form><div id="result" aria-live="polite"></div>"""
+REL_CARDS="""<div class="rel-grid">
+<a class="rel-card" href="/parent-child/"><span class="rel-tag">Parent–Child Connection</span><b>Parent &amp; Child</b><span>Why your child reacts the way they do — and how to guide them by their design, not against it.</span><em>Free preview · Full report $9.90</em></a>
+<a class="rel-card" href="/couple/"><span class="rel-tag">Romantic Resonance</span><b>Couple Compatibility</b><span>Your electromagnetic channels, friction points and how each of you is designed to decide together.</span><em>Free preview · Full report $9.90</em></a>
+<a class="rel-card" href="/business-partner/"><span class="rel-tag">Business Synergy</span><b>Business Partners</b><span>Who should decide, who should sell, who should build — role fit and money themes between partners.</span><em>Free preview · Full report $9.90</em></a>
+</div>"""
 # HOME
 type_cards="".join(f'<a class="tile" href="/types/{k}/"><b>{esc(v["name"])}</b><span>{esc(v["share"])} · {esc(v["strategy"])}</span></a>' for k,v in TYPES.items())
 add("/","Free Human Design Chart Calculator — No Email, Instant Bodygraph",
  "Free Human Design chart calculator: type, strategy, inner authority, profile, defined centers, channels and gates. No email, no sign-up, calculated in your browser.",
- f"""<h1>Free Human Design Chart Calculator</h1>
+ f"""<section class="hero"><div class="hero-copy">
+<p class="eyebrow">Free · No email · Instant bodygraph</p>
+<h1>Free Human Design<br>Chart Calculator</h1>
 <p class="lede">Enter your birth date, time and place to get your full bodygraph — type, strategy, inner authority, profile, centers, channels and gates. Free, no email, nothing uploaded.</p>
-{FORM}
+<ul class="hero-points"><li>Full chart, not a teaser</li><li>Calculated in your browser</li><li>Then explore relationship reports</li></ul>
+</div><div class="hero-tool">{FORM}</div></section>
+<section class="rel-section"><h2>Relationship reports — see how two charts connect</h2>
+<p class="lede">The paid tools from our original synastry suite are back: free preview first, full written report $9.90 one-time (included in Yearly).</p>
+{REL_CARDS}</section>
 <section class="card"><h2>What you get, free</h2><p>Your <a href="/types/">type</a> and strategy, <a href="/authorities/">inner authority</a>, <a href="/profiles/">profile</a>, definition, all nine <a href="/centers/">centers</a> (defined or open), every defined <a href="/channels/">channel</a>, and your 26 personality and design <a href="/gates/">gate</a> activations. Most calculators hide half of this behind an email form; here the whole chart is the free product, and paid plans only add interpretation.</p></section>
 <section><h2>The five Human Design types</h2><div class="grid">{type_cards}</div></section>
 <section class="card"><h2>New to Human Design?</h2><p>Start with <a href="/what-is-human-design/">what Human Design is</a>, then read <a href="/chart-reading/">how to read your chart</a> in the right order: type first, authority second, profile third, details last. Comparing two charts? Use the free <a href="/compatibility/">compatibility tool</a>.</p></section>""",
@@ -223,18 +234,96 @@ add("/compatibility/","Human Design Compatibility Calculator — Free, No Email"
 <label>Timezone offset (hours from UTC) <input type="number" id="btz2" value="-5" step="0.5" min="-12" max="14"></label></fieldset>
 <button type="submit">Compare charts — free</button>
 <p class="fine">Calculated locally. Nothing is uploaded.</p></form><div id="compat-result" aria-live="polite"></div>
+<section class="rel-section"><h2>Go deeper: relationship reports</h2>{REL_CARDS}</section>
 <section class="card"><h2>How to read compatibility</h2><p>Electromagnetic channels create attraction and friction in equal measure — together you complete a circuit neither has alone. Dominance themes are where one person consistently defines a center the other experiences as variable. No combination is 'good' or 'bad'; the useful question is whether each person can follow their own strategy and authority inside the relationship.</p></section>""",
  [("Which Human Design types are most compatible?","There is no best pairing. Compatibility depends more on each person living their strategy and authority than on type combinations."),
   ("What is an electromagnetic channel?","A channel where each person holds one of the two gates, so the connection only exists when you are together.")])
+
+# RELATIONSHIP REPORTS (restored from old synastry suite: Romantic Resonance / Parent-Child Connection / Business Synergy, $9.90)
+def rel_form(a_label,b_label,cta):
+    tz_opts="".join(f'<option value="{v}"{" selected" if v==-5 else ""}>{n} (UTC{v:+g})</option>' for v,n in [(-8,"Los Angeles"),(-7,"Denver"),(-6,"Chicago"),(-5,"New York"),(-4,"Atlantic"),(-3,"São Paulo"),(0,"London"),(1,"Berlin / Paris"),(2,"Athens"),(3,"Istanbul"),(4,"Dubai"),(5.5,"India"),(7,"Bangkok"),(8,"Beijing / Singapore"),(9,"Tokyo"),(10,"Sydney"),(12,"Auckland")])
+    def person(prefix,label):
+        return f"""<fieldset><legend>{label}</legend>
+<label>Birth date <input type="date" id="{prefix}date" required></label>
+<label>Birth time <input type="time" id="{prefix}time" value="12:00"></label>
+<label>Birth place timezone <select id="{prefix}tz">{tz_opts}</select></label></fieldset>"""
+    return f"""<form class="tool rel-form" data-a="{a_label}" data-b="{b_label}">
+{person("ra",a_label)}{person("rb",b_label)}
+<button type="submit">{cta}</button>
+<p class="fine">Free preview · no email · calculated locally in your browser. Unknown birth time? Leave noon — type is usually stable, fine detail may shift.</p>
+</form><div class="rel-result" aria-live="polite"></div>"""
+def locked(title,items):
+    lis="".join(f"<li>{i}</li>" for i in items)
+    return f"""<section class="locked"><p class="eyebrow">Full report · $9.90 one-time</p>
+<h2>{title}</h2><div class="locked-body"><ul>{lis}</ul></div>
+<p class="price">$9.90 <span>one-time · or included in Yearly $49/year</span></p>
+<button disabled>Checkout opening soon</button>
+<p class="fine">Honest status: payment checkout is being finished — no money is taken yet. The free preview above is fully working. See <a href="/pricing/">pricing</a> or email <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> to be notified.</p></section>"""
+add("/relationships/","Human Design Relationship Reports — Parent–Child, Couple & Business",
+ "Human Design relationship synastry: parent–child, couple and business partner reports. Free preview of electromagnetic, compromise and dominance channels; full report $9.90.",
+ f"""<section class="hero hero-small"><div class="hero-copy"><p class="eyebrow">Relationship Synastry</p>
+<h1>How Do Your<br>Charts Connect?</h1>
+<p class="lede">Two charts together create a third dynamic. Pick your relationship, run the free preview, then unlock the full written report for $9.90.</p></div></section>
+<section class="rel-section">{REL_CARDS}</section>
+<section class="card"><h2>What the free preview shows</h2><p>Both types and profiles, your connection themes — electromagnetic channels (each holds one gate), compromise channels (one defines what the other only touches), dominance themes and shared channels — plus which centers switch on when you are together.</p>
+<p>Prefer a plain side-by-side? Use the free <a href="/compatibility/">compatibility calculator</a>.</p></section>""",
+ [("How much is a relationship report?","$9.90 one-time per report, or included in the Yearly plan ($49/year). Checkout is opening soon; previews are free now."),
+  ("What is Human Design synastry?","Comparing two bodygraphs to see electromagnetic, compromise, dominance and companionship themes between two people.")])
+REL_PAGES=[
+ ("/parent-child/","Parent–Child Connection","Parent–Child Human Design Report — Understand Your Child by Design",
+  "Parent–child Human Design synastry: free preview of how your charts connect, plus a $9.90 full report on guidance, discipline, learning and emotional needs.",
+  "Parent","Child","See our connection — free preview",
+  "Why your child melts down, resists, or needs to be asked instead of told is often written in the gap between your two designs.",
+  ["Your child's type, strategy and authority — how to ask, guide and discipline without triggering resistance",
+   "Electromagnetic channels between you: where you naturally complete each other (and spark)",
+   "Compromise & dominance themes: where your defined centers condition your child's open ones",
+   "Emotional & energy needs: sleep, food, environment and how your child recharges",
+   "Learning style by profile, and school/homework guidance that fits it",
+   "A one-page do / don't sheet for daily parenting"]),
+ ("/couple/","Romantic Resonance","Couple Human Design Compatibility Report — Romantic Resonance",
+  "Couple Human Design compatibility: free preview of electromagnetic, compromise and dominance channels, plus a $9.90 full relationship report.",
+  "Partner A","Partner B","See our resonance — free preview",
+  "Attraction in Human Design is mechanical: hanging gates looking for their other half. See exactly where you complete — and condition — each other.",
+  ["Electromagnetic channels: your strongest attraction-and-friction circuits, decoded one by one",
+   "Compromise channels: where one of you must bend, and how to do it without resentment",
+   "Dominance & open-center amplification: who sets the emotional weather at home",
+   "Decision-making as a couple: combining two authorities without gridlock",
+   "Intimacy, communication and conflict-repair guidance by type pairing",
+   "A one-page do / don't sheet for your relationship"]),
+ ("/business-partner/","Business Synergy","Business Partner Human Design Report — Roles, Decisions & Money",
+  "Business partner Human Design synastry: free preview of connection themes, plus a $9.90 full report on role fit, decision rights and money channels.",
+  "Partner A","Partner B","See our synergy — free preview",
+  "Most partnerships fail on role confusion, not effort. See who is designed to decide, sell, build and hold the money — before you sign anything.",
+  ["Role fit by type: initiator, builder, guide, evaluator — who should own what",
+   "Decision rights: combining two authorities into one clear process",
+   "Money & willpower themes: Heart/Ego definition between you and how deals get closed",
+   "Electromagnetic & compromise channels: where you amplify or drain each other",
+   "Hiring and delegation guidance from your combined definition",
+   "A one-page partnership do / don't sheet"]),
+]
+for path,tag,title,desc,a_label,b_label,cta,intro,items in REL_PAGES:
+    add(path,title,desc,
+     f"""<section class="hero hero-small"><div class="hero-copy"><p class="eyebrow">{tag} · Relationship Report</p>
+<h1>{title.split(' — ')[0]}</h1><p class="lede">{intro}</p>
+<ul class="hero-points"><li>Free preview below</li><li>Full report $9.90 one-time</li><li>Included in Yearly</li></ul></div>
+<div class="hero-tool">{rel_form(a_label,b_label,cta)}</div></section>
+{locked("In the full "+tag+" report",items)}
+<section class="rel-section"><h2>Other relationship reports</h2>{REL_CARDS}</section>""",
+     [("Is the preview free?","Yes. Both types, connection themes and shared channels are free with no email. The written interpretation is the $9.90 full report."),
+      ("When can I buy the full report?","Checkout is opening soon. Until then no payment is taken and the preview stays free; Yearly members will have reports included.")])
+
 # PRICING
 add("/pricing/","Pricing — Free Chart, Reports & Plans",
- "Free full Human Design chart. Optional interpretation plans: $6.99/month or $49/year best value. Checkout opening soon.",
+ "Free full Human Design chart. Relationship reports $9.90 one-time; plans $6.99/month or $49/year best value. Checkout opening soon.",
  """<h1>Pricing</h1><p class="lede">The chart itself is free, complete, and stays free. Paid plans add interpretation — they never unlock your own data.</p>
 <div class="pricing">
 <div class="plan"><h2>Free</h2><p class="price">$0</p><ul><li>Full bodygraph: type, strategy, authority, profile</li><li>All centers, channels and 26 gate activations</li><li>Free compatibility comparison</li><li>No email, no account</li></ul><a class="cta" href="/">Get my free chart</a></div>
 <div class="plan"><h2>Monthly</h2><p class="price">$6.99<span>/month</span></p><ul><li>Everything in Free</li><li>Written personal report: work, relationships, decisions</li><li>Saved charts for family and clients (up to 20)</li><li>Daily transit gate with plain-English note</li></ul><button disabled>Checkout opening soon</button></div>
-<div class="plan best"><p class="badge">Best value</p><h2>Yearly</h2><p class="price">$49<span>/year</span></p><ul><li>Everything in Monthly</li><li>Unlimited saved charts</li><li>Compatibility reports included</li><li>Annual transit overview</li><li>Priority support</li></ul><button disabled>Checkout opening soon</button></div>
+<div class="plan best"><p class="badge">Best value</p><h2>Yearly</h2><p class="price">$49<span>/year</span></p><ul><li>Everything in Monthly</li><li>Unlimited saved charts</li><li>All relationship reports included (parent–child, couple, business)</li><li>Annual transit overview</li><li>Priority support</li></ul><button disabled>Checkout opening soon</button></div>
 </div>
+<section class="rel-section"><h2>Relationship reports — $9.90 each</h2>
+<p class="lede">One-time, per pair of charts. Free preview on every report page; included free in Yearly.</p>
+{REL_CARDS}</section>
 <section class="card"><h2>Honest status</h2><p>Paid checkout is not open yet — we are finishing payment setup rather than taking money for something half-built. Until then, everything on this site is free. Questions: <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a>. When checkout opens, subscriptions will auto-renew until cancelled, cancellation will be by email at least 24 hours before renewal, and unused first purchases will be refundable within 14 days.</p></section>""",
  [("Is the chart really free?","Yes — the complete chart is free with no email. Paid plans add interpretation and saved charts."),
   ("When does checkout open?","Soon. We will announce it on this page; until then no payment is taken.")])
@@ -328,7 +417,7 @@ sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitem
  "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-25</lastmod></url>\n" for u in urls)+"</urlset>\n"
 open(os.path.join(OUT,"sitemap.xml"),"w").write(sitemap)
 open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n")
+open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n- {BASE}/relationships/\n- {BASE}/parent-child/\n- {BASE}/couple/\n- {BASE}/business-partner/\n")
 open(os.path.join(OUT,"favicon.svg"),"w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#1b1035"/><path d="M50 12 L88 82 L12 82 Z" fill="none" stroke="#f5c542" stroke-width="6"/><circle cx="50" cy="58" r="10" fill="#f5c542"/></svg>')
 open(os.path.join(OUT,"_redirects"),"w").write("/synastry /compatibility/ 301\n/synastry/ /compatibility/ 301\n")
 open(os.path.join(OUT,"404.html"),"w").write(render("/404/","Page Not Found — Human Design Chart","Page not found.",
