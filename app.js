@@ -28,7 +28,7 @@ function funnelHTML(c){return `<section class="next-steps"><h2>Your next steps, 
  <a class="rel-card" href="/parent-child/"><span class="rel-tag">Parent–Child Connection</span><b>Parent &amp; child report</b><span>Understand your child (or your parent) by design — guidance, discipline and emotional needs.</span><em>Free preview · Full report $9.90</em></a>
  <a class="rel-card" href="/business-partner/"><span class="rel-tag">Business Synergy</span><b>Business partner report</b><span>Role fit, decision rights and money themes between you and a partner or co-founder.</span><em>Free preview · Full report $9.90</em></a>
  </div>
- <div class="funnel-note"><b>Want the full interpretation of your own chart?</b> Your written personal report — work, relationships, decisions, built on your ${c.type} strategy and ${c.authority} authority — is part of Monthly ($6.99/mo) and Yearly ($49/yr, best value, relationship reports included). <a href="/pricing/">See plans &amp; pricing</a></div>
+ <div class="funnel-note"><b>Want the full interpretation of your own chart?</b> Your written personal report — work, relationships, decisions, built on your ${c.type} strategy and ${c.authority} authority — is $9.90 as a single report, or unlimited with Pro Monthly ($6.99/mo) and Pro Yearly ($49/yr, best value). <a href="/pricing/">See plans &amp; pricing</a></div>
  <p>Free ways to go deeper first: <a href="/chart-reading/">how to read your chart</a> · <a href="/compatibility/">compatibility calculator</a> · <a href="/transits/">today's transit</a> · <a href="/library/">the library</a></p>
  </section>`;}
 document.addEventListener('DOMContentLoaded',()=>{
@@ -85,6 +85,26 @@ document.addEventListener('DOMContentLoaded',()=>{
   <p><b>Dominance themes</b> — one consistently defines what the other lacks: ${chanLinks(t.dom)}</p>
   <p><b>Companionship (shared) channels</b> — same wiring, easy understanding: ${chanLinks(t.shared)}</p>
   <p><b>Centers switched on together:</b> ${together.map(k=>CENTER_NAMES[k]).join(', ')||'none'} (${together.length} of 9)</p>
-  <div class="funnel-note">This preview is the skeleton. The <b>full report ($9.90)</b> interprets every theme above for your relationship — what to do, what to stop doing, and how to decide together. <a href="/pricing/">See report &amp; plan options</a> — included in Yearly.</div></div>`;
+  <div class="funnel-note">This preview is the skeleton. The <b>full report ($9.90)</b> interprets every theme above for your relationship — what to do, what to stop doing, and how to decide together. <a href="/pricing/">See report &amp; plan options</a> — unlimited with Pro ($6.99/mo or $49/yr).</div></div>`;
+  const kind=location.pathname.replace(/\//g,'');
+  if(window.__hdUnlocked&&window.__hdUnlocked[kind])out.innerHTML+=fullReportHTML(A,B,t,f.dataset.a,f.dataset.b);
   out.scrollIntoView({behavior:'smooth'});}));
 });
+
+// --- Full report (unlocked accounts): interpretation from preview data ---
+function fullReportHTML(A,B,t,aLabel,bLabel){
+ const list=(arr,empty)=>arr.length?arr.map(([a,b])=>`<li><b>Channel ${a}–${b}</b> — completed between you; read the <a href="/channels/${a}-${b}/">channel guide</a> and notice where this theme switches on when you are together, and off when apart.</li>`).join(''):`<li>${empty}</li>`;
+ return `<div class="card full-report"><h2>Full report: ${aLabel} (${A.type} ${A.profile}, ${A.authority} authority) + ${bLabel} (${B.type} ${B.profile}, ${B.authority} authority)</h2>
+ <h3>1. Two operating systems</h3><p>${aLabel} engages by strategy: <b>${A.strategy}</b>, deciding via <b>${A.authority}</b> authority. ${bLabel}: <b>${B.strategy}</b>, <b>${B.authority}</b> authority. Most friction is one person forcing the other's process — agree explicitly whose authority decides which kind of question, and never decide for the other in the moment.</p>
+ <h3>2. Electromagnetic channels (attraction + friction)</h3><ul>${list(t.em,'No electromagnetic channels: attraction here is companionship-based rather than circuit-completing — steadier, less addictive.')}</ul>
+ <h3>3. Compromise channels (where bending is required)</h3><ul>${list(t.comp,'No compromise channels: neither has to bend around a half-defined circuit.')}</ul><p>Where compromise exists, name it out loud: the person holding one gate will feel pulled to complete it the other's way. Scheduled alone-time resets this.</p>
+ <h3>4. Dominance themes (conditioning)</h3><ul>${list(t.dom,'No dominance themes: neither consistently defines what the other lacks.')}</ul><p>Dominance is not control — it is consistent energy the other amplifies. The undefined side should check: is this feeling mine, or borrowed?</p>
+ <h3>5. Companionship (shared wiring)</h3><ul>${list(t.shared,'No shared channels: you understand each other by translation, not by sameness — ask, do not assume.')}</ul>
+ <h3>6. Do / don't sheet</h3><ul><li>Do: let ${aLabel} follow ${A.strategy.toLowerCase()} and ${bLabel} follow ${B.strategy.toLowerCase()} — even when it looks inefficient.</li><li>Do: sleep and recharge according to each type; open centers need time away from the other's defined energy.</li><li>Don't: make big joint decisions when either authority has not had its process (especially emotional clarity over time).</li><li>Don't: treat conditioning as character flaws — check the centers first.</li></ul>
+ <p class="fine">Generated from your two charts on this page. Human Design is a self-reflection framework, not medical, psychological or financial advice.</p></div>`;}
+document.addEventListener('hd-unlocked',e=>{
+ const kind=e.detail.kind;
+ const form=document.querySelector('.rel-form'); if(!form)return;
+ const note=document.createElement('p'); note.className='fine';
+ note.textContent='Your full report is unlocked: submit the form above and the complete interpretation appears under the preview.';
+ form.parentElement.appendChild(note);});
