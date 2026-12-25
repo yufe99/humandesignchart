@@ -87,7 +87,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   <p><b>Centers switched on together:</b> ${together.map(k=>CENTER_NAMES[k]).join(', ')||'none'} (${together.length} of 9)</p>
   <div class="funnel-note">This preview is the skeleton. The <b>full report ($9.90)</b> interprets every theme above for your relationship — what to do, what to stop doing, and how to decide together. <a href="/pricing/">See report &amp; plan options</a> — unlimited with Pro ($6.99/mo or $49/yr).</div></div>`;
   const kind=location.pathname.replace(/\//g,'');
-  if(window.__hdUnlocked&&window.__hdUnlocked[kind])out.innerHTML+=fullReportHTML(A,B,t,f.dataset.a,f.dataset.b);
+  if(window.__hdUnlocked&&window.__hdUnlocked[kind]){
+    const slot=document.createElement('div');slot.innerHTML='<div class="card"><p>Generating your full report…</p></div>';out.appendChild(slot);
+    const slim=c=>({type:c.type,profile:c.profile,authority:c.authority,strategy:c.strategy,definition:c.definition,defined:c.defined,channels:c.channels});
+    fetch('/api/report/generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:kind,a:slim(A),b:slim(B),themes:t})})
+    .then(r=>r.json()).then(d=>{
+      if(d.report){slot.innerHTML='<div class="card full-report"><h2>Your full report</h2>'+d.report.split(/\n{2,}/).map(p=>p.startsWith('## ')?'<h3>'+p.slice(3)+'</h3>':'<p>'+p.replace(/</g,'&lt;')+'</p>').join('')+'</div>';}
+      else slot.innerHTML=fullReportHTML(A,B,t,f.dataset.a,f.dataset.b);
+    }).catch(()=>{slot.innerHTML=fullReportHTML(A,B,t,f.dataset.a,f.dataset.b);});
+  }
   out.scrollIntoView({behavior:'smooth'});}));
 });
 
