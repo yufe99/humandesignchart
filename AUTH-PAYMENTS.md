@@ -28,6 +28,18 @@ Build copies `functions/`, `account.js`, `wrangler.toml` into
   entitled accounts see the full interpretation generated from the
   preview charts.
 
+## Report LLM (SenseNova 日日新)
+Paid full reports generate via SenseNova Token Plan (free),
+OpenAI-compatible `https://token.sensenova.cn/v1`, model
+`sensenova-6.8-flash-lite`, secret `SENSENOVA_API_KEY` — Alexander
+pastes it into Pages project `humandesignchart` secrets (parent
+browser: create/copy key from platform.sensenova.cn console, focus
+the secret field, he pastes). `POST /api/report/generate` requires
+login + entitlement, caches the LLM report in KV per
+account+kind+input-hash (one generation per report), and falls
+back to a data-driven template (not cached) if the key is missing
+or the API is down. `/api/pay/status` exposes `llm_ready`.
+
 ## Current state (verified live 2026-12-25)
 
 - `/api/pay/status` → test, ready:false, keysBound:false,
