@@ -197,6 +197,82 @@ async function reportAccess(request, env, url) {
   return json({ ok: true, unlocked, kind, ...accountView(user, env) }, unlocked ? 200 : 403);
 }
 
+
+// --- Full report generation: SenseNova LLM + template fallback ------------
+// POST /api/report/generate {kind, a:{...}, b:{...}|null}
+// Auth + entitlement required (Pro or single-report unlock).
+// SenseNova Token Plan (free) OpenAI-compatible endpoint, model
+// sensenova-6.8-flash-lite, secret SENSENOVA_API_KEY (Alexander pastes).
+// Generated report cached in KV per account+kind+input-hash so one
+// purchase = one generation; template fallback is NOT cached, so once
+// the key is bound the next open upgrades to the LLM version.
+const SENSENOVA_BASE = "https://token.sensenova.cn/v1";
+const SENSENOVA_MODEL = "sensenova-6.8-flash-lite";
+async function sha256hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function chartSummary(c, label) {
+  if (!c) return "";
+  return `${label}: type=${c.type}, profile=${c.profile}, authority=${c.authority}, strategy=${c.strategy}, definition=${c.definition || ""}, defined centers=${(c.defined || []).join(",") || "none"}, channels=${(c.channels || []).map((x) => x.join("-")).join(",") || "none"}`;
+}
+function templateReport(kind, a, b, themes) {
+  const t = themes || {};
+  const list = (arr) => (arr && arr.length ? arr.map((x) => x.join("-")).join(", ") : "none");
+  if (!b) return [
+    `## Your design in one line`, `${a.type} ${a.profile}, ${a.authority} authority. Strategy: ${a.strategy}.`,
+    `## Work`, `Work that fits a ${a.type}: engage by your strategy (${a.strategy.toLowerCase()}) and decide with ${a.authority} authority, not urgency. Defined centers (${(a.defined || []).join(", ") || "none"}) are your consistent fuel; open centers are where you borrow other people's energy and should set boundaries.`,
+    `## Relationships`, `Your channels (${(a.channels || []).map((x) => x.join("-")).join(", ") || "none"}) are the themes partners feel first. Share your decision process explicitly — most friction is process mismatch, not character.`,
+    `## Decisions`, `Use ${a.authority} authority for every consequential choice this month and log the outcome. That experiment is worth more than any gate detail.`,
+  ].join("\n\n");
+  return [
+    `## Two operating systems`, `${a.type} ${a.profile} (${a.authority} authority, strategy: ${a.strategy}) with ${b.type} ${b.profile} (${b.authority} authority, strategy: ${b.strategy}). Most friction is one person forcing the other's process — agree whose authority decides which questions.`,
+    `## Electromagnetic channels (attraction + friction)`, list(t.em) + ". Completed only together; notice where each theme switches on together and off apart.",
+    `## Compromise channels (bending required)`, list(t.comp) + ". Name these out loud; scheduled alone-time resets the pull to complete the circuit the other person's way.",
+    `## Dominance themes (conditioning)`, list(t.dom) + ". Consistent energy one amplifies in the other. The undefined side should ask: is this feeling mine, or borrowed?",
+    `## Companionship (shared wiring)`, list(t.shared) + ". Same wiring, easy understanding — use it as your repair channel after conflict.",
+    `## Do / don't`, `Do let each follow their own strategy even when it looks inefficient. Do not make big joint decisions before both authorities have had their process.`,
+  ].join("\n\n");
+}
+async function reportGenerate(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "auth_required", sign_in: `/api/auth/google/start?returnTo=${PRICING_PATH}` }, 401);
+  if (!kvBound(env)) return kvNotBound();
+  let body = {}; try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
+  const kind = REPORT_KINDS.includes(body.kind) ? body.kind : null;
+  if (!kind || !body.a || !body.a.type) return json({ error: "bad_request" }, 400);
+  if (kind !== "personal" && (!body.b || !body.b.type)) return json({ error: "bad_request" }, 400);
+  const user = await loadUser(env, session.email);
+  if (!reportUnlocked(user, env, kind)) return json({ error: "report_locked", kind, pricing: PRICING_PATH }, 403);
+  const inputHash = (await sha256hex(JSON.stringify({ kind, a: body.a, b: body.b || null, themes: body.themes || null }))).slice(0, 24);
+  const cacheKey = `report:${session.email.toLowerCase()}:${kind}:${inputHash}`;
+  const cached = await kvJson(env, cacheKey);
+  if (cached?.text) return json({ ok: true, kind, source: cached.source, cached: true, report: cached.text });
+  const kindLabel = { "parent-child": "parent-child relationship", couple: "couple relationship", "business-partner": "business partnership", personal: "personal chart" }[kind];
+  let text = null, source = "template";
+  if (String(env.SENSENOVA_API_KEY || "").trim()) {
+    try {
+      const themes = body.themes ? `Connection themes: electromagnetic=${JSON.stringify(body.themes.em || [])}, compromise=${JSON.stringify(body.themes.comp || [])}, dominance=${JSON.stringify(body.themes.dom || [])}, shared=${JSON.stringify(body.themes.shared || [])}.` : "";
+      const prompt = `Write a warm, concrete Human Design full report for a ${kindLabel}. Use only the chart data given; do not invent gates or channels. Structure with markdown ## headings: overview, strengths, friction points, decision-making together, practical do/don't list. About 700-900 words. Plain English, no medical/psychological/financial advice, note it is a self-reflection framework.\n${chartSummary(body.a, "Person A")}\n${chartSummary(body.b, "Person B")}\n${themes}`;
+      const res = await fetch(`${SENSENOVA_BASE}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${env.SENSENOVA_API_KEY}` },
+        body: JSON.stringify({ model: SENSENOVA_MODEL, messages: [{ role: "user", content: prompt }], max_tokens: 1600, temperature: 0.7 }),
+        signal: AbortSignal.timeout(45000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const out = data?.choices?.[0]?.message?.content?.trim();
+        if (out && out.length > 200) { text = out; source = "llm"; }
+      }
+    } catch { /* fall through to template */ }
+  }
+  if (!text) text = templateReport(kind, body.a, body.b || null, body.themes || null);
+  if (source === "llm") await kvPut(env, cacheKey, { text, source, kind, at: new Date().toISOString() });
+  return json({ ok: true, kind, source, cached: false, report: text });
+}
+
 // --- Waffo checkout -----------------------------------------------------------
 const WAFFO_OWNER = "yufe99@gmail.com";
 function waffoMode(env) {
@@ -427,7 +503,7 @@ async function payStatus(env) {
     keysBound: waffoConfigured(env), ready: Boolean(setup),
     environment: mode.environment, test_mode: mode.test,
     mode: setup ? (mode.test ? "test" : "live") : "setup",
-    provider: "waffo", sign_in_ready: googleConnected(env),
+    provider: "waffo", sign_in_ready: googleConnected(env), llm_ready: Boolean(String(env.SENSENOVA_API_KEY || "").trim()),
     products: Object.entries(PRODUCTS).map(([plan, p]) => ({ plan, name: p.name, amount: p.amount, currency: "USD", kind: p.kind, billingPeriod: p.billingPeriod ?? null })),
   });
 }
@@ -441,6 +517,7 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/me" || path === "/auth/me") return authMe(request, env);
   if (path === "/api/auth/logout" || path === "/auth/logout") return logout(request);
   if (path === "/api/report/access") return reportAccess(request, env, url);
+  if (path === "/api/report/generate") return reportGenerate(request, env);
   if (path === "/api/pay/status") return payStatus(env);
   if (path === "/api/waffo/admin-setup") return waffoAdminSetup(request, env, url);
   if (path === "/api/waffo/checkout" || path === "/api/pay/checkout") return waffoCheckout(request, env);
