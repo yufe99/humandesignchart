@@ -17,8 +17,8 @@ compatibility_date = "2026-12-01"
 WAFFO_ENVIRONMENT = "test"
 WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 # Fill after creating the Google OAuth Web client (AUTH-PAYMENTS.md):
-GOOGLE_CLIENT_ID = ""
-# WAFFO_TEST_STORE_ID = "STO_..."
+GOOGLE_CLIENT_ID = "1001028322938-jgf07cu2vnbgb1bpg7rh3cjgt1hi99kj.apps.googleusercontent.com"
+WAFFO_TEST_STORE_ID = "STO_1Fd0QOjuTbwo7wAG9tqKE1"
 # WAFFO_STORE_ID = "STO_..."
 
 # Secrets (Pages project, never in this file, set one at a time):
