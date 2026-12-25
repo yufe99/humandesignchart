@@ -39,16 +39,16 @@ def render(path,title,desc,body,faq):
 (function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","{CLARITY}");</script>
 <script type="application/ld+json">{json.dumps(schema)}</script>
 <link rel="stylesheet" href="/style.css?v=20261225c"></head><body>
-<header><a class="brand" href="/">Human Design Chart</a><nav>{nav}</nav></header>
+<header><a class="brand" href="/">Human Design Chart</a><nav>{nav}<span id="auth-slot"></span></nav></header>
 <main>{body}{faq_html}</main>
 <footer><div class="cols">
 <div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a></div>
 <div><b>Learn</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a></div>
 <div><b>Library</b><a href="/gates/">64 Gates</a><a href="/channels/">36 Channels</a><a href="/library/">Library</a><a href="/blog/">Blog</a></div>
-<div><b>Site</b><a href="/pricing/">Pricing</a><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+<div><b>Site</b><a href="/pricing/">Pricing</a><a href="/account/">Account</a><a href="/refund/">Refunds</a><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
 </div><p>Contact: <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a></p>
 <p class="fine">Human Design is a contemplative self-reflection system, not a science and not medical, psychological or financial advice. Your birth data is calculated in your browser and never uploaded.</p>
-</footer><script src="/hd.js"></script><script src="/app.js"></script></body></html>"""
+</footer><script src="/hd.js"></script><script src="/app.js"></script><script src="/account.js"></script></body></html>"""
 FORM="""<form id="chart-form" class="tool">
 <label>Birth date <input type="date" id="bdate" required></label>
 <label>Birth time <input type="time" id="btime" value="12:00"></label>
@@ -82,9 +82,9 @@ add("/","Free Human Design Chart Calculator — No Email, Instant Bodygraph",
 <ul class="hero-points"><li>Full chart, not a teaser</li><li>Calculated in your browser</li><li>Then explore relationship reports</li></ul>
 </div><div class="hero-tool">{FORM}</div></section>
 <section class="rel-section rel-grand"><p class="eyebrow">★ Our signature relationship tests</p><h2>Two charts together create a third dynamic</h2>
-<p class="lede">Your own chart is only half the story. Put two charts together and you can see exactly where you spark, where you clash, and where one of you keeps conditioning the other — as a parent, as a couple, or as business partners. These are the three relationship tests our readers come back for: run the free preview in two minutes, then unlock the full written report for $9.90 one-time (included in Yearly).</p>
+<p class="lede">Your own chart is only half the story. Put two charts together and you can see exactly where you spark, where you clash, and where one of you keeps conditioning the other — as a parent, as a couple, or as business partners. These are the three relationship tests our readers come back for: run the free preview in two minutes, then unlock the full written report for $9.90 one-time (unlimited with Pro).</p>
 {REL_CARDS}
-<p class="rel-note">Free preview shows your electromagnetic, compromise and dominance channels — no email, no account. Full report $9.90 · Yearly plan includes all three.</p></section>
+<p class="rel-note">Free preview shows your electromagnetic, compromise and dominance channels — no email, no account. Full report $9.90 each · Pro includes unlimited reports.</p></section>
 <section class="card"><h2>What you get, free</h2><p>Your <a href="/types/">type</a> and strategy, <a href="/authorities/">inner authority</a>, <a href="/profiles/">profile</a>, definition, all nine <a href="/centers/">centers</a> (defined or open), every defined <a href="/channels/">channel</a>, and your 26 personality and design <a href="/gates/">gate</a> activations. Most calculators hide half of this behind an email form; here the whole chart is the free product, and paid plans only add interpretation.</p></section>
 <section><h2>The five Human Design types</h2><div class="grid">{type_cards}</div></section>
 <section class="card"><h2>New to Human Design?</h2><p>Start with <a href="/what-is-human-design/">what Human Design is</a>, then read <a href="/chart-reading/">how to read your chart</a> in the right order: type first, authority second, profile third, details last. Comparing two charts? Use the free <a href="/compatibility/">compatibility tool</a>.</p></section>""",
@@ -253,13 +253,13 @@ def rel_form(a_label,b_label,cta):
 <button type="submit">{cta}</button>
 <p class="fine">Free preview · no email · calculated locally in your browser. Unknown birth time? Leave noon — type is usually stable, fine detail may shift.</p>
 </form><div class="rel-result" aria-live="polite"></div>"""
-def locked(title,items):
+def locked(title,items,kind="personal"):
     lis="".join(f"<li>{i}</li>" for i in items)
-    return f"""<section class="locked"><p class="eyebrow">Full report · $9.90 one-time</p>
+    return f"""<section class="locked" data-report-kind="{kind}"><p class="eyebrow">Full report · $9.90 one-time</p>
 <h2>{title}</h2><div class="locked-body"><ul>{lis}</ul></div>
-<p class="price">$9.90 <span>one-time · or included in Yearly $49/year</span></p>
-<button disabled>Checkout opening soon</button>
-<p class="fine">Honest status: payment checkout is being finished — no money is taken yet. The free preview above is fully working. See <a href="/pricing/">pricing</a> or email <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> to be notified.</p></section>"""
+<div class="buy-box"><p class="price">$9.90 <span>one-time, this report only · no auto-renewal</span></p>
+<button data-buy="report" data-kind="{kind}">Unlock this report — $9.90</button>
+<p class="fine">Or get <b>unlimited full reports</b> with Pro: $6.99/month or $49/year (best value) — cheaper than a second single report. <a href="/pricing/">Compare plans</a>. <span data-pay-note></span></p></div></section>"""
 add("/relationships/","Human Design Relationship Reports — Parent–Child, Couple & Business",
  "Human Design relationship synastry: parent–child, couple and business partner reports. Free preview of electromagnetic, compromise and dominance channels; full report $9.90.",
  f"""<section class="hero hero-small"><div class="hero-copy"><p class="eyebrow">Relationship Synastry</p>
@@ -268,7 +268,7 @@ add("/relationships/","Human Design Relationship Reports — Parent–Child, Cou
 <section class="rel-section">{REL_CARDS}</section>
 <section class="card"><h2>What the free preview shows</h2><p>Both types and profiles, your connection themes — electromagnetic channels (each holds one gate), compromise channels (one defines what the other only touches), dominance themes and shared channels — plus which centers switch on when you are together.</p>
 <p>Prefer a plain side-by-side? Use the free <a href="/compatibility/">compatibility calculator</a>.</p></section>""",
- [("How much is a relationship report?","$9.90 one-time per report, or included in the Yearly plan ($49/year). Checkout is opening soon; previews are free now."),
+ [("How much is a relationship report?","$9.90 one-time per report, or included in the Yearly plan ($49/year). You sign in with Google, pay once, and the report unlocks on your account."),
   ("What is Human Design synastry?","Comparing two bodygraphs to see electromagnetic, compromise, dominance and companionship themes between two people.")])
 REL_PAGES=[
  ("/parent-child/","Parent–Child Connection","Parent–Child Human Design Report — Understand Your Child by Design",
@@ -306,28 +306,46 @@ for path,tag,title,desc,a_label,b_label,cta,intro,items in REL_PAGES:
     add(path,title,desc,
      f"""<section class="hero hero-small"><div class="hero-copy"><p class="eyebrow">{tag} · Relationship Report</p>
 <h1>{title.split(' — ')[0]}</h1><p class="lede">{intro}</p>
-<ul class="hero-points"><li>Free preview below</li><li>Full report $9.90 one-time</li><li>Included in Yearly</li></ul></div>
+<ul class="hero-points"><li>Free preview below</li><li>Full report $9.90 one-time</li><li>Unlimited with Pro</li></ul></div>
 <div class="hero-tool">{rel_form(a_label,b_label,cta)}</div></section>
-{locked("In the full "+tag+" report",items)}
+{locked("In the full "+tag+" report",items,path.strip("/"))}
 <section class="rel-section"><h2>Other relationship reports</h2>{REL_CARDS}</section>""",
      [("Is the preview free?","Yes. Both types, connection themes and shared channels are free with no email. The written interpretation is the $9.90 full report."),
-      ("When can I buy the full report?","Checkout is opening soon. Until then no payment is taken and the preview stays free; Yearly members will have reports included.")])
+      ("How do I buy the full report?","Sign in with Google and pay $9.90 once — the report unlocks on your account with no auto-renewal. Pro Monthly ($6.99/mo) and Yearly ($49/yr) include unlimited full reports while active.")])
 
 # PRICING
-add("/pricing/","Pricing — Free Chart, Reports & Plans",
- "Free full Human Design chart. Relationship reports $9.90 one-time; plans $6.99/month or $49/year best value. Checkout opening soon.",
- """<h1>Pricing</h1><p class="lede">The chart itself is free, complete, and stays free. Paid plans add interpretation — they never unlock your own data.</p>
+add("/pricing/","Pricing — Free Chart, $9.90 Reports, Pro $6.99/mo or $49/yr",
+ "Free full Human Design chart and previews. One full report $9.90 one-time; Pro $6.99/month or $49/year best value for unlimited full reports. Google sign-in, cancel anytime.",
+ """<h1>Pricing</h1><p class="lede">The chart and previews are free, complete, and stay free. You only pay for written interpretation — and there are exactly two ways to buy it, so there is no contradiction:</p>
+<section class="card"><h2>One report, or unlimited?</h2>
+<p><b>Single report — $9.90 one-time.</b> Unlocks one full report (parent–child, couple, business partner, or your personal report) on your account. No subscription, no auto-renewal, nothing to cancel.</p>
+<p><b>Pro — $6.99/month or $49/year.</b> Unlimited full reports (all relationship reports + personal report) while your plan is active. From your second report onward, Pro Monthly already costs less than buying singles — that is the point of the subscription. Yearly is $4.08/month billed once a year, our best value.</p>
+<p>Sign in with Google first so reports and plans attach to your account. <span data-pay-note></span></p></section>
 <div class="pricing">
-<div class="plan"><h2>Free</h2><p class="price">$0</p><ul><li>Full bodygraph: type, strategy, authority, profile</li><li>All centers, channels and 26 gate activations</li><li>Free compatibility comparison</li><li>No email, no account</li></ul><a class="cta" href="/">Get my free chart</a></div>
-<div class="plan"><h2>Monthly</h2><p class="price">$6.99<span>/month</span></p><ul><li>Everything in Free</li><li>Written personal report: work, relationships, decisions</li><li>Saved charts for family and clients (up to 20)</li><li>Daily transit gate with plain-English note</li></ul><button disabled>Checkout opening soon</button></div>
-<div class="plan best"><p class="badge">Best value</p><h2>Yearly</h2><p class="price">$49<span>/year</span></p><ul><li>Everything in Monthly</li><li>Unlimited saved charts</li><li>All relationship reports included (parent–child, couple, business)</li><li>Annual transit overview</li><li>Priority support</li></ul><button disabled>Checkout opening soon</button></div>
+<div class="plan"><h2>Free</h2><p class="price">$0</p><ul><li>Full bodygraph: type, strategy, authority, profile</li><li>All centers, channels and 26 gate activations</li><li>Free relationship previews + compatibility comparison</li><li>No email, no account</li></ul><a class="cta" href="/">Get my free chart</a></div>
+<div class="plan"><h2>Pro Monthly</h2><p class="price">$6.99<span>/month</span></p><ul><li>Everything in Free</li><li><b>Unlimited full reports</b>: parent–child, couple, business partner</li><li>Full personal report: work, relationships, decisions</li><li>Daily transit gate with plain-English note</li><li>Auto-renews monthly; cancel anytime by email 24h before renewal</li></ul><button data-buy="monthly">Start Pro Monthly — $6.99/mo</button></div>
+<div class="plan best"><p class="badge">Best value</p><h2>Pro Yearly</h2><p class="price">$49<span>/year</span></p><ul><li>Everything in Pro Monthly</li><li>Unlimited full reports all year ($4.08/month)</li><li>Annual transit overview</li><li>Priority support at hello@humandesignchart.online</li><li>Auto-renews yearly; cancel anytime by email 24h before renewal</li></ul><button data-buy="yearly">Start Pro Yearly — $49/yr</button></div>
 </div>
-<section class="rel-section"><h2>Relationship reports — $9.90 each</h2>
-<p class="lede">One-time, per pair of charts. Free preview on every report page; included free in Yearly.</p>
+<section class="rel-section"><h2>Or buy a single report — $9.90 each</h2>
+<p class="lede">One-time, per report, no auto-renewal. Free preview on every report page. Buying two or more? Pro Monthly is cheaper.</p>
 {REL_CARDS}</section>
-<section class="card"><h2>Honest status</h2><p>Paid checkout is not open yet — we are finishing payment setup rather than taking money for something half-built. Until then, everything on this site is free. Questions: <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a>. When checkout opens, subscriptions will auto-renew until cancelled, cancellation will be by email at least 24 hours before renewal, and unused first purchases will be refundable within 14 days.</p></section>""",
- [("Is the chart really free?","Yes — the complete chart is free with no email. Paid plans add interpretation and saved charts."),
-  ("When does checkout open?","Soon. We will announce it on this page; until then no payment is taken.")])
+<section class="card"><h2>Refunds &amp; cancellation</h2><p>Single reports: refundable within 14 days if the full report has not been opened. Subscriptions auto-renew until cancelled; cancel by email to <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> (subject: Cancel Pro) at least 24 hours before renewal and you keep access until the period ends. First subscription purchase refundable within 14 days if unused. Full policy: <a href="/refund/">refund policy</a> · <a href="/terms/">terms</a>.</p></section>""",
+ [("Why is one report $9.90 but a month only $6.99?","They are two different products. $9.90 buys one report forever with no subscription. $6.99/month is a subscription: unlimited reports while active, auto-renewing until you cancel. If you want just one report and no subscription, buy the single; if you will read two or more, Pro is cheaper."),
+  ("Do I need an account?","Not for the free chart or previews. Paid reports and Pro attach to a Google sign-in so you can reopen them anytime."),
+  ("How do I cancel?","Email hello@humandesignchart.online with subject Cancel Pro at least 24 hours before renewal. Access continues to the end of the paid period."),
+  ("Is the chart really free?","Yes — the complete chart and relationship previews are free with no email. Paid options add written interpretation only.")])
+# ACCOUNT + REFUND (noindex handled by exclusion from sitemap below)
+add("/account/","Your Account — Human Design Chart",
+ "Your Human Design Chart account: plan, expiry, unlocked reports.",
+ """<h1>Your Account</h1><section class="card" id="account-box"><p>Loading your account…</p></section>
+<section class="card"><h2>Plans &amp; reports</h2><p>Single full report $9.90 one-time · Pro Monthly $6.99/month · Pro Yearly $49/year (best value). <a href="/pricing/">Compare on the pricing page</a>.</p>
+<p class="fine">Cancel Pro anytime: email <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> subject Cancel Pro, at least 24 hours before renewal.</p></section>""")
+add("/refund/","Refund Policy — Human Design Chart",
+ "Refund policy: 14-day unused refunds for single reports and first subscription purchase; cancellation by email.",
+ """<h1>Refund Policy</h1><section class="card">
+<p><b>Single report ($9.90 one-time):</b> refundable within 14 days of purchase if the full report has not been opened on your account.</p>
+<p><b>Pro subscription ($6.99/month or $49/year):</b> first purchase refundable within 14 days if no full report has been opened. Subscriptions auto-renew until cancelled; cancel by email to hello@humandesignchart.online (subject: Cancel Pro) at least 24 hours before renewal — access continues until the end of the paid period, and renewal charges after a timely cancellation are refunded.</p>
+<p>To request a refund, email <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> from your account email with your order id. Approved refunds return to the original payment method via Waffo.</p></section>""")
 # STATIC / LEGACY
 add("/transits/","Human Design Transits Today — Current Gate",
  "Today's Human Design transit: the Sun's current gate and what it themes, updated in your browser.",
@@ -374,12 +392,12 @@ add("/privacy/","Privacy Policy — Human Design Chart",
  """<h1>Privacy Policy</h1><section class="card"><p><b>Birth data.</b> Charts are calculated entirely in your browser. We do not receive, store or sell your birth date, time or place.</p>
 <p><b>Analytics.</b> We use Google Analytics and Microsoft Clarity to understand aggregate traffic; they set cookies and process usage data under their own policies.</p>
 <p><b>Email.</b> If you write to hello@humandesignchart.online we use your address only to reply.</p>
-<p><b>Payments.</b> Paid plans are not open yet. When they open, payment will be processed by our payment provider; we will not store card numbers.</p></section>""")
+<p><b>Account.</b> Paid reports and Pro use Google sign-in; we store your email, name, plan, expiry and unlocked reports in our database to provide access.</p><p><b>Payments.</b> Checkout is processed by Waffo; we never see or store card numbers.</p></section>""")
 add("/terms/","Terms of Use — Human Design Chart",
- "Terms of use: entertainment and self-reflection only, no medical or professional advice, future subscription terms.",
+ "Terms of use: entertainment and self-reflection only; $9.90 single reports, Pro $6.99/month or $49/year auto-renewing, cancel by email.",
  """<h1>Terms of Use</h1><section class="card"><p>This site provides Human Design charts and educational content for self-reflection and entertainment. Human Design is not a science; nothing here is medical, psychological, legal or financial advice, and no outcome is promised.</p>
 <p>Charts are calculated from the birth data you enter; accuracy depends on that data, especially birth time and timezone. You may use your own chart results freely; please do not scrape the site or misrepresent its content as your own.</p>
-<p>Paid plans are not yet on sale. When subscriptions open: they auto-renew until cancelled, cancellation is by email to hello@humandesignchart.online at least 24 hours before renewal, and a first purchase that has not been used is refundable within 14 days. We may suspend access for abuse, fraud or unlawful use.</p></section>""")
+<p><b>Paid options.</b> A single full report costs $9.90 one-time with no auto-renewal. Pro costs $6.99/month or $49/year, includes unlimited full reports while active, and auto-renews until cancelled. Cancel by email to hello@humandesignchart.online (subject: Cancel Pro) at least 24 hours before renewal; access continues to the end of the paid period. Refunds follow our <a href="/refund/">refund policy</a> (14 days if unused). We may suspend or terminate access without refund for abuse, fraud or unlawful use, and may report unlawful activity to the relevant authorities.</p></section>""")
 # BLOG (preserve legacy slugs, rewritten)
 BLOG={
 "what-is-human-design":("What Is Human Design?","A beginner-friendly introduction to the bodygraph, type, strategy and authority.","/what-is-human-design/"),
@@ -411,9 +429,10 @@ for path,title,desc,body,faq in pages:
     dest=os.path.join(OUT,path.strip("/"),"index.html") if path!="/" else os.path.join(OUT,"index.html")
     os.makedirs(os.path.dirname(dest),exist_ok=True)
     open(dest,"w").write(render(path,title,desc,body,faq))
-for f in ("hd.js","style.css","app.js"):
+for f in ("hd.js","style.css","app.js","account.js","wrangler.toml"):
     shutil.copy(os.path.join(os.path.dirname(OUT),f),os.path.join(OUT,f))
-urls=[p[0] for p in pages]
+shutil.copytree(os.path.join(os.path.dirname(OUT),"functions"),os.path.join(OUT,"functions"))
+urls=[p[0] for p in pages if p[0]!="/account/"]
 sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+\
  "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-25</lastmod></url>\n" for u in urls)+"</urlset>\n"
 open(os.path.join(OUT,"sitemap.xml"),"w").write(sitemap)
