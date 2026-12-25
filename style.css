@@ -20,3 +20,34 @@ footer{background:#1b1035;color:#cfc6ea;padding:2rem 1.2rem;margin-top:3rem}foot
 footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;max-width:960px;margin:0 auto}
 footer p{max-width:960px;margin:1rem auto 0}table{width:100%;border-collapse:collapse}td,th{padding:.45rem;border-bottom:1px solid #e3dbff;text-align:left}
 .result-head{background:#1b1035;color:#fff;border-radius:14px;padding:1.2rem}.result-head b{color:#f5c542}
+
+/* --- Hero + relationship funnel (2026-12-25) --- */
+header{padding:1.15rem 2rem;gap:1.4rem}header a{font-size:1.02rem}.brand{font-size:1.45rem;letter-spacing:.01em}
+main{max-width:1180px;padding:0 1.4rem 2rem}
+.hero{margin:0 calc(50% - 50vw) 2.6rem;padding:5.2rem max(1.4rem,calc(50vw - 590px)) 5.6rem;background:radial-gradient(1100px 520px at 85% -10%,#6d3bd1 0%,transparent 60%),linear-gradient(135deg,#150a2e,#2c1458 55%,#3b1d6e);color:#fff;display:grid;grid-template-columns:1.05fr .95fr;gap:3.2rem;align-items:center}
+.hero-small{padding-top:4.2rem;padding-bottom:4.4rem}
+.hero h1{font-size:4.1rem;line-height:1.04;margin:.6rem 0 1.2rem;letter-spacing:-.01em}
+.hero .lede{font-size:1.32rem;line-height:1.55;color:#e6defc;max-width:34rem}
+.eyebrow{text-transform:uppercase;letter-spacing:.22em;font-size:.82rem;font-weight:800;color:#f5c542;margin:0}
+.hero-points{list-style:none;padding:0;margin:1.6rem 0 0;display:flex;flex-wrap:wrap;gap:.6rem}
+.hero-points li{border:1px solid #ffffff3d;border-radius:99px;padding:.45rem 1rem;font-size:.95rem;color:#efe9ff}
+.hero-tool .tool{background:#fff;color:#191228;padding:2rem;border-radius:20px;box-shadow:0 24px 60px #00000055;margin:0}
+.hero-tool .tool .fine{color:#6b5f8f;opacity:1}
+.hero-tool .tool input,.hero-tool .tool select{border:1.5px solid #d9cff5;background:#fbfaff;padding:.85rem;font-size:1.02rem}
+.hero-tool .tool button{padding:1.05rem;font-size:1.15rem}
+.rel-section{margin:2.8rem 0}.rel-section h2{font-size:2rem;margin:.2rem 0 .6rem}
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem;margin:1.4rem 0}
+.rel-card{display:grid;gap:.55rem;background:linear-gradient(160deg,#fff,#f6f3ff);border:2px solid #e3dbff;border-radius:18px;padding:1.7rem;text-decoration:none;color:#191228;transition:transform .15s,border-color .15s}
+.rel-card:hover{transform:translateY(-3px);border-color:#f5c542}
+.rel-card b{font-size:1.45rem}.rel-card span{color:#443a5e;line-height:1.55}
+.rel-card em{font-style:normal;font-weight:800;color:#8a6d00}
+.rel-tag{text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;font-weight:800;color:#6d3bd1!important}
+.locked{border:2px solid #f5c542;background:#fffaf0;border-radius:20px;padding:2.2rem;margin:2.4rem 0}
+.locked h2{font-size:1.9rem;margin:.5rem 0 1rem}
+.locked-body{position:relative}.locked-body ul{line-height:1.9;margin:0;padding-left:1.2rem}
+.locked .price{margin:1.2rem 0 .6rem}
+.locked button{width:100%;max-width:420px;padding:1rem;border-radius:12px;border:0;background:#ddd;font-weight:800;font-size:1.05rem}
+.next-steps{margin:2.2rem 0}.next-steps h2{font-size:1.9rem}
+.funnel-note{background:#1b1035;color:#efe9ff;border-radius:16px;padding:1.6rem 1.8rem;margin:1.4rem 0}
+.funnel-note b{color:#f5c542}.funnel-note a{color:#f5c542;font-weight:700}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding:3.4rem 1.4rem 3.8rem;gap:2rem}.hero h1{font-size:2.7rem}.hero .lede{font-size:1.15rem}header{padding:1rem 1.2rem}}
