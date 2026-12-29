@@ -1,8 +1,9 @@
 // Header auth state + checkout buttons + account page + report unlock.
 // Buttons carry data-buy="report|monthly|yearly" (+data-kind). They stay
-// disabled with an honest label until /api/pay/status says ready and
-// Google sign-in is configured; then: signed out -> Google login first,
-// signed in -> Waffo checkout session -> redirect.
+// disabled with an honest label until /api/pay/status says ready; then
+// clicking pay goes straight to the Waffo checkout (guest or signed in,
+// no sign-in wall). Guests enter email at checkout and claim the
+// entitlement by signing in with that same email afterwards.
 (function () {
   var status = null, me = null;
   function el(sel) { return document.querySelector(sel); }
@@ -13,31 +14,23 @@
       var plan = btn.getAttribute("data-buy");
       var base = btn.getAttribute("data-label") || btn.textContent;
       btn.setAttribute("data-label", base);
-      if (!status || !status.sign_in_ready) { btn.disabled = true; label(btn, "Sign-in opening soon"); return; }
-      if (!status.ready) { btn.disabled = true; label(btn, status.test_mode ? "Checkout in test setup" : "Checkout opening soon"); return; }
+      if (!status || !status.ready) { btn.disabled = true; label(btn, status && status.test_mode ? "Checkout in test setup" : "Checkout opening soon"); return; }
       btn.disabled = false;
-      label(btn, me && me.signedIn ? base : base + " — sign in with Google");
+      label(btn, base);
     });
     var note = el("[data-pay-note]");
     if (note && status) {
-      note.textContent = !status.sign_in_ready
-        ? "Google sign-in is being connected; checkout opens right after. No money is taken yet — the free chart and previews stay free."
-        : !status.ready
-          ? (status.test_mode ? "Checkout is in test mode (owner verification). No real payment is taken yet." : "Checkout is being finished. No money is taken yet.")
-          : (status.test_mode ? "Test mode: checkout is open for owner verification only." : "Secure checkout by Waffo. Cancel anytime from your account page — access continues to the end of the paid period.");
+      note.textContent = !status.ready
+        ? (status.test_mode ? "Checkout is in test mode (owner verification). No real payment is taken yet." : "Checkout is being finished. No money is taken yet.")
+        : (status.test_mode ? "Test mode: checkout is open for owner verification only." : "Secure checkout by Waffo — no account needed to pay; sign in afterwards with the email you used at checkout to access your report or Pro plan. Cancel anytime from your account page — access continues to the end of the paid period.");
     }
   }
   function buy(plan, kind) {
-    if (!me || !me.signedIn) {
-      location.href = "/api/auth/google/start?returnTo=" + encodeURIComponent(location.pathname);
-      return;
-    }
     fetch("/api/waffo/checkout", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ plan: plan, kind: kind || undefined }),
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.checkout_url) location.href = d.checkout_url;
-      else if (d.error === "auth_required") location.href = "/api/auth/google/start?returnTo=" + encodeURIComponent(location.pathname);
       else alert("Checkout is not ready yet (" + (d.error || "unknown") + "). Email hello@humandesignchart.online and we will help.");
     }).catch(function () { alert("Network error — please retry."); });
   }
@@ -60,8 +53,12 @@
     var box = el("#account-box");
     if (!box) return;
     if (!me || !me.signedIn) {
+      var paidGuest = new URLSearchParams(location.search).get("waffo_success");
       box.innerHTML = status && status.sign_in_ready
-        ? '<p>Sign in with Google to see your plan, report unlocks and expiry.</p><p><a class="cta" href="/api/auth/google/start?returnTo=/account/">Sign in with Google</a></p>'
+        ? (paidGuest
+          ? '<p><b>Payment received.</b> Sign in with Google using the <b>same email you entered at checkout</b> — your report unlock or Pro plan is attached to that email and will appear here.</p>'
+          : '<p>Sign in with Google to see your plan, report unlocks and expiry. Paid as a guest? Sign in with the same email you used at checkout.</p>')
+          + '<p><a class="cta" href="/api/auth/google/start?returnTo=/account/">Sign in with Google</a></p>'
         : "<p>Google sign-in is being connected. Your free chart and previews need no account. Questions: hello@humandesignchart.online</p>";
       return;
     }
