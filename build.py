@@ -75,6 +75,8 @@ def render(path,title,desc,body,faq,lang="en",alternates=None):
 <link rel="canonical" href="{canonical}">{alt_html}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{BASE}/og-image.png"><meta property="og:image:alt" content="Free Human Design Chart Calculator — type, strategy, authority, profile">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{BASE}/og-image.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');
 (function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","{CLARITY}");</script>
@@ -621,7 +623,7 @@ for path,title,desc,body,faq,lang,alternates in pages:
     dest=os.path.join(OUT,path.strip("/"),"index.html") if path!="/" else os.path.join(OUT,"index.html")
     os.makedirs(os.path.dirname(dest),exist_ok=True)
     open(dest,"w").write(render(path,title,desc,body,faq,lang,alternates))
-for f in ("hd.js","style.css","app.js","account.js","matrix.js","wrangler.toml"):
+for f in ("hd.js","style.css","app.js","account.js","matrix.js","wrangler.toml","og-image.png"):
     shutil.copy(os.path.join(os.path.dirname(OUT),f),os.path.join(OUT,f))
 shutil.copytree(os.path.join(os.path.dirname(OUT),"functions"),os.path.join(OUT,"functions"))
 urls=[p[0] for p in pages if p[0]!="/account/"]
