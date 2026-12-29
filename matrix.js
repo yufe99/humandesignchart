@@ -66,17 +66,27 @@ function renderOne(el,c,lang,title){
 function parseDate(v){var p=(v||"").split("-");if(p.length!==3)return null;var y=+p[0],m=+p[1],d=+p[2];
  var dt=new Date(Date.UTC(y,m-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d||y<1900||y>2100)return null;
  return [y,m,d];}
+function readDate(form,name){
+ var d=form.querySelector("[name="+name+"_d]"),m=form.querySelector("[name="+name+"_m]"),y=form.querySelector("[name="+name+"_y]");
+ if(!d||!m||!y||!d.value||!m.value||!y.value)return null;
+ return parseDate(y.value+"-"+m.value+"-"+d.value);
+}
+function setDate(form,name,v){var p=parseDate(v);if(!p)return;
+ form.querySelector("[name="+name+"_y]").value=p[0];
+ form.querySelector("[name="+name+"_m]").value=p[1];
+ form.querySelector("[name="+name+"_d]").value=p[2];
+}
 document.querySelectorAll("form[data-mx]").forEach(function(form){
  var lang=form.getAttribute("data-mx")||"en";
  form.addEventListener("submit",function(ev){
   ev.preventDefault();
   var out=document.getElementById(form.getAttribute("data-out"));
-  var d1=parseDate(form.querySelector("[name=d1]").value);
+  var d1=readDate(form,"d1");
   if(!d1){out.innerHTML='<p class="mx-err">'+L[lang].invalid+'</p>';return;}
   var c1=calc(d1[0],d1[1],d1[2]);
-  var second=form.querySelector("[name=d2]");
+  var second=form.querySelector("[name=d2_d]");
   if(!second){renderOne(out,c1,lang,L[lang].your);out.scrollIntoView({behavior:"smooth",block:"start"});return;}
-  var d2=parseDate(second.value);
+  var d2=readDate(form,"d2");
   if(!d2){out.innerHTML='<p class="mx-err">'+L[lang].invalid+'</p>';return;}
   var c2=calc(d2[0],d2[1],d2[2]);
   /* combined: sum corresponding anchors, derive the rest the same way */
@@ -100,8 +110,8 @@ document.querySelectorAll("form[data-mx]").forEach(function(form){
  });
  var ex=form.querySelector("[data-example]");
  if(ex)ex.addEventListener("click",function(){
-   form.querySelector("[name=d1]").value=ex.getAttribute("data-example");
-   var s2=form.querySelector("[name=d2]");if(s2&&ex.getAttribute("data-example2"))s2.value=ex.getAttribute("data-example2");
+   setDate(form,"d1",ex.getAttribute("data-example"));
+   var s2=form.querySelector("[name=d2_d]");if(s2&&ex.getAttribute("data-example2"))setDate(form,"d2",ex.getAttribute("data-example2"));
    form.requestSubmit();
  });
 });
