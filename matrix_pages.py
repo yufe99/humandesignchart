@@ -30,10 +30,24 @@ def tool(lang="en",compat=False,example="1990-05-17",example2="1992-03-08"):
     T={"en":("Your birth date","Partner's birth date","Calculate my matrix","Try the example","Free · no sign-up · calculated in your browser, nothing uploaded."),
        "es":("Tu fecha de nacimiento","Fecha de nacimiento de tu pareja","Calcular mi matriz","Probar el ejemplo","Gratis · sin registro · se calcula en tu navegador, nada se sube."),
        "pt":("Sua data de nascimento","Data de nascimento do parceiro","Calcular minha matriz","Testar o exemplo","Grátis · sem cadastro · calculado no seu navegador, nada é enviado.")}[lang]
-    second=f'<label>{T[1]} <input type="date" name="d2" required></label>' if compat else ""
+    # Custom Day/Month/Year selects: a native <input type=date> renders its
+    # segment labels (e.g. 年/月/日) in the visitor's browser language,
+    # which leaked Chinese into the es/pt pages. Selects stay localized.
+    DMY={"en":("Day","Month","Year",["January","February","March","April","May","June","July","August","September","October","November","December"]),
+         "es":("Día","Mes","Año",["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"]),
+         "pt":("Dia","Mês","Ano",["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"])}[lang]
+    def date_fields(name):
+        days="".join(f'<option value="{d}">{d}</option>' for d in range(1,32))
+        months="".join(f'<option value="{i+1}">{m}</option>' for i,m in enumerate(DMY[3]))
+        years="".join(f'<option value="{y}">{y}</option>' for y in range(2026,1919,-1))
+        return (f'<span class="mx-date">'
+          f'<select name="{name}_d" aria-label="{DMY[0]}" required><option value="">{DMY[0]}</option>{days}</select>'
+          f'<select name="{name}_m" aria-label="{DMY[1]}" required><option value="">{DMY[1]}</option>{months}</select>'
+          f'<select name="{name}_y" aria-label="{DMY[2]}" required><option value="">{DMY[2]}</option>{years}</select></span>')
+    second=f'<label>{T[1]} {date_fields("d2")}</label>' if compat else ""
     ex2=f' data-example2="{example2}"' if compat else ""
     return (f'<form class="tool mx-tool" data-mx="{lang}" data-out="mx-result">'
-      f'<label>{T[0]} <input type="date" name="d1" required></label>{second}'
+      f'<label>{T[0]} {date_fields("d1")}</label>{second}'
       f'<button type="submit">{T[2]}</button>'
       f'<button type="button" class="mx-example" data-example="{example}"{ex2}>{T[3]} ({example})</button>'
       f'<p class="fine">{T[4]}</p></form><div id="mx-result" aria-live="polite"></div>'
