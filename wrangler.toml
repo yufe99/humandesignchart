@@ -14,12 +14,12 @@ compatibility_date = "2026-12-01"
 # /api/waffo/admin-setup?storeId=STO_xxx by the signed-in owner.
 # Canonical prices (functions/_lib/api.js PRODUCTS + site copy):
 # report $9.90 one-time, monthly $6.99/mo, yearly $49/yr.
-WAFFO_ENVIRONMENT = "test"
+WAFFO_ENVIRONMENT = "prod"
 WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 # Fill after creating the Google OAuth Web client (AUTH-PAYMENTS.md):
 GOOGLE_CLIENT_ID = "1001028322938-jgf07cu2vnbgb1bpg7rh3cjgt1hi99kj.apps.googleusercontent.com"
 WAFFO_TEST_STORE_ID = "STO_1Fd0QOjuTbwo7wAG9tqKE1"
-# WAFFO_STORE_ID = "STO_..."
+WAFFO_STORE_ID = "STO_1Fd0QOjuTbwo7wAG9tqKE1"
 
 # Secrets (Pages project, never in this file, set one at a time):
 #   GOOGLE_CLIENT_SECRET / SESSION_SECRET (set 2026-12-25)
