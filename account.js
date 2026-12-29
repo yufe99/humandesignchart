@@ -24,7 +24,7 @@
         ? "Google sign-in is being connected; checkout opens right after. No money is taken yet — the free chart and previews stay free."
         : !status.ready
           ? (status.test_mode ? "Checkout is in test mode (owner verification). No real payment is taken yet." : "Checkout is being finished. No money is taken yet.")
-          : (status.test_mode ? "Test mode: checkout is open for owner verification only." : "Secure checkout by Waffo. Cancel anytime by email at least 24 hours before renewal.");
+          : (status.test_mode ? "Test mode: checkout is open for owner verification only." : "Secure checkout by Waffo. Cancel anytime from your account page — access continues to the end of the paid period.");
     }
   }
   function buy(plan, kind) {
@@ -64,16 +64,56 @@
       return;
     }
     var u = me.user || me;
+    var until = u.pro_active ? new Date(u.pro_until).toLocaleDateString() : "";
+    var mailto = "mailto:hello@humandesignchart.online?subject=" + encodeURIComponent("Cancel Pro") +
+      "&body=" + encodeURIComponent("Please cancel my Pro subscription.\nAccount email: " + u.email +
+        "\nPlan: " + u.plan_label + (until ? "\nCurrent period ends: " + until : "") +
+        "\nI understand access continues to the end of the paid period.");
+    var cancelHtml = "";
+    if (u.pro_active && u.cancel_at_period_end) {
+      cancelHtml = "<p><b>Cancellation scheduled.</b> Pro stays active until " + until +
+        " and will not renew. Changed your mind? Email <a href=\"mailto:hello@humandesignchart.online?subject=" +
+        encodeURIComponent("Resume Pro") + "\">hello@humandesignchart.online</a> before that date.</p>";
+    } else if (u.pro_active) {
+      cancelHtml = '<p><button type="button" id="cancel-pro">Cancel Pro subscription</button></p>' +
+        '<p class="fine" id="cancel-note">Cancelling stops the next renewal; Pro access continues until ' + until +
+        '. Prefer email? <a href="' + mailto + '">Send a prefilled cancellation email</a> ' +
+        "(subject: Cancel Pro, from your account email, at least 24 hours before renewal).</p>";
+    }
     var unlocked = (u.reports_unlocked || []).map(function (r) { return r.kind; }).join(", ") || "none yet";
     box.innerHTML =
       "<p>Signed in as <b>" + u.email + "</b></p>" +
       "<p>Plan: <b>" + u.plan_label + "</b>" +
-      (u.pro_active ? " · renews / expires " + new Date(u.pro_until).toLocaleDateString() + " (" + u.pro_days_left + " days left) · auto-renew on, cancel by email 24h before renewal" : "") + "</p>" +
+      (u.pro_active ? " · " + (u.cancel_at_period_end ? "expires " : "renews ") + until + " (" + u.pro_days_left + " days left) · auto-renew " + (u.auto_renew ? "on" : "off") : "") + "</p>" +
+      cancelHtml +
       "<p>Full reports unlocked: <b>" + u.reports_unlocked_count + "</b> (" + unlocked + ")" +
       (u.usage && u.usage.unlimited_reports ? " · Pro: unlimited full reports while active" : "") + "</p>" +
       '<p><a class="cta" href="/pricing/">Plans &amp; reports</a> <a href="/api/auth/logout">Sign out</a></p>' +
       (new URLSearchParams(location.search).get("waffo_success")
         ? '<p class="fine">Payment received — if your plan has not updated yet, wait a minute and reload (webhook confirmation).</p>' : "");
+    var btn = el("#cancel-pro");
+    if (btn) btn.addEventListener("click", function () {
+      if (!confirm("Cancel Pro? You keep full Pro access until " + until + " and will not be charged again. This does not refund the current period.")) return;
+      btn.disabled = true; btn.textContent = "Cancelling…";
+      fetch("/api/pay/cancel", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          var note = el("#cancel-note");
+          if (res.ok && res.d.ok) {
+            btn.remove();
+            if (note) note.innerHTML = "<b>Cancelled.</b> Pro stays active until " + until + " and will not renew. Reload the page to see the updated plan.";
+          } else {
+            btn.disabled = false; btn.textContent = "Cancel Pro subscription";
+            if (note) note.innerHTML = "Online cancellation could not be completed (" + (res.d.error || "error") +
+              '). Please <a href="' + mailto + '">send the prefilled cancellation email</a> instead — ' +
+              "subject Cancel Pro, from your account email, at least 24 hours before renewal. Access continues to " + until + ".";
+          }
+        }).catch(function () {
+          btn.disabled = false; btn.textContent = "Cancel Pro subscription";
+          var note = el("#cancel-note");
+          if (note) note.innerHTML = 'Network error. Please retry, or <a href="' + mailto + '">send the prefilled cancellation email</a> (subject: Cancel Pro).';
+        });
+    });
   }
   // Report unlock: locked sections carry data-report-kind; when entitled,
   // reveal the full-report area (interpretation generated from the preview
