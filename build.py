@@ -40,7 +40,7 @@ def render(path,title,desc,body,faq,lang="en",alternates=None):
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');
 (function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","{CLARITY}");</script>
 <script type="application/ld+json">{json.dumps(schema)}</script>
-<link rel="stylesheet" href="/style.css?v=20261229ui2"></head><body>
+<link rel="stylesheet" href="/style.css?v=20261229ui3"></head><body>
 <header><a class="brand" href="/">Human Design Chart</a><nav>{nav}<span id="auth-slot"></span></nav></header>
 <main>{body}{faq_html}</main>
 <footer><div class="cols">
@@ -582,7 +582,7 @@ sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitem
 open(os.path.join(OUT,"sitemap.xml"),"w").write(sitemap)
 open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n- {BASE}/relationships/\n- {BASE}/parent-child/\n- {BASE}/couple/\n- {BASE}/business-partner/\n- {BASE}/matrix-of-destiny-calculator/\n- {BASE}/es/matriz-del-destino/\n- {BASE}/pt/matriz-do-destino/\n")
-open(os.path.join(OUT,"favicon.svg"),"w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2c1149"/><path d="M50 8 L92 50 L50 92 L8 50 Z M22 22 H78 V78 H22 Z" fill="none" stroke="#f4c6de" stroke-width="4"/><circle cx="50" cy="50" r="9" fill="#e8c98a"/></svg>')
+open(os.path.join(OUT,"favicon.svg"),"w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#4a2266"/><path d="M50 8 L92 50 L50 92 L8 50 Z M22 22 H78 V78 H22 Z" fill="none" stroke="#f4c6de" stroke-width="4"/><circle cx="50" cy="50" r="9" fill="#e8c98a"/></svg>')
 blog_redirects="".join(f"/blog/{s} {link} 301\n/blog/{s}/ {link} 301\n" for s,(t,d,link) in BLOG.items())
 open(os.path.join(OUT,"_redirects"),"w").write("/synastry /compatibility/ 301\n/synastry/ /compatibility/ 301\n"+blog_redirects)
 open(os.path.join(OUT,"404.html"),"w").write(render("/404/","Page Not Found — Human Design Chart","Page not found.",
