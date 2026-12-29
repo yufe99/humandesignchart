@@ -94,6 +94,8 @@ header .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;vertica
 .mx-tool{background:linear-gradient(135deg,#253c2a,#435e47)!important}
 .mx-tool button{background:#c9973f;color:#253c2a}
 .mx-tool .mx-example{background:transparent;border:1.5px solid #f2dcc5;color:#f3eee7;font-weight:700}
+.mx-date{display:inline-flex;gap:.4rem;flex-wrap:wrap}
+.mx-date select{padding:.55rem .5rem;border-radius:10px;border:1.5px solid #9db3a1;background:#fff;color:#253c2a;font:inherit;font-weight:600}
 .mx-note{background:#fff;border-left:4px solid #9d652f;border-radius:10px;padding:1rem 1.2rem;color:#33473a}
 .mx-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0}
 .mx-links a{background:#253c2a;color:#f3eee7;text-decoration:none;padding:.45rem .95rem;border-radius:99px;font-size:.92rem;font-weight:700}
