@@ -105,7 +105,9 @@ function accountView(user, env) {
     pro_until: active ? user.pro_until : null,
     pro_until_iso: active ? new Date(user.pro_until).toISOString() : null,
     pro_days_left: active ? Math.max(0, Math.ceil((user.pro_until - Date.now()) / 86400000)) : 0,
-    auto_renew: active,
+    auto_renew: active && !["canceling","canceled","subscription.canceling","subscription.canceled"].includes(user.subscription_status),
+    subscription_status: active ? (user.subscription_status ?? "active") : null,
+    cancel_at_period_end: active && ["canceling","subscription.canceling"].includes(user.subscription_status),
     reports_unlocked: unlocked,
     reports_unlocked_count: unlocked.length,
     usage: { full_reports_unlocked: unlocked.length, unlimited_reports: active },
@@ -286,7 +288,7 @@ function waffoMode(env) {
     setupKey: test ? "waffo:setup-test" : "waffo:setup-live",
   };
 }
-const WAFFO_WEBHOOK_EVENTS = ["order.completed", "subscription.activated", "subscription.payment_succeeded", "subscription.renewed", "subscription.recovered", "subscription.plan_changed", "subscription.canceling", "subscription.canceled", "subscription.past_due", "refund.succeeded"];
+const WAFFO_WEBHOOK_EVENTS = ["order.completed", "subscription.activated", "subscription.payment_succeeded", "subscription.renewed", "subscription.recovered", "subscription.plan_changed", "subscription.canceling", "subscription.canceled", "subscription.uncanceled", "subscription.past_due", "refund.succeeded"];
 const waffoConfigured = (env) => Boolean(env.WAFFO_MERCHANT_ID && String(waffoMode(env).privateKey || "").trim());
 async function readWaffoSetup(env) { try { return await kvJson(env, waffoMode(env).setupKey); } catch { return null; } }
 async function waffoReady(env) {
@@ -457,9 +459,11 @@ async function waffoWebhook(request, env) {
     await kvPut(env, userKey(email), user);
     return done("refund_recorded", { environment: hookEnv });
   }
-  if (["subscription.canceling", "subscription.canceled", "subscription.past_due"].includes(type)) {
+  if (["subscription.canceling", "subscription.canceled", "subscription.past_due", "subscription.uncanceled"].includes(type)) {
     // Access runs to pro_until (already paid period); record status only.
-    user.subscription_status = type; user.updated_at = new Date().toISOString();
+    user.subscription_status = type === "subscription.uncanceled" ? "active" : type.replace("subscription.", "");
+    if (typeof d.orderId === "string" && d.orderId.startsWith("ORD_")) user.waffo_order_id = d.orderId;
+    user.updated_at = new Date().toISOString();
     await kvPut(env, userKey(email), user);
     return done("status_recorded", { environment: hookEnv });
   }
@@ -479,11 +483,84 @@ async function waffoWebhook(request, env) {
     user.pro_source = hookEnv === "test" ? "test" : "waffo";
     user.pro_environment = hookEnv;
     user.subscription_status = "active";
+    if (typeof d.orderId === "string" && d.orderId.startsWith("ORD_")) user.waffo_order_id = d.orderId;
   }
   user.updated_at = new Date().toISOString();
   await kvPut(env, userKey(email), user);
   if (order) { order.status = "credited"; order.credited_at = new Date().toISOString(); await kvPut(env, `waffo:order:${order.id}`, order); }
   return done("credited", { plan: planKey, environment: hookEnv, ...accountView(user, env) });
+}
+
+// Self-service cancel: Waffo Pancake merchant API
+// POST /v1/actions/subscription-order/cancel-order {orderId: ORD_xxx}
+// (docs.waffo.ai cancel-subscription; official SDK client.orders
+// .cancelSubscription). Active -> "canceling", takes effect at period
+// end, so pro_until is deliberately left untouched. Legacy subscribers
+// have no ORD_ id stored (webhook did not capture it before 2026-12-28),
+// so fall back to the same GraphQL subscriptionOrders lookup the
+// reconcile flow uses on sister sites. Any failure leaves local state
+// unchanged and returns the email fallback instead of faking success.
+const cancelFallback = (user) => ({
+  fallback: "email",
+  email: "hello@humandesignchart.online",
+  subject: "Cancel Pro",
+  instructions: "Email hello@humandesignchart.online from your account email with subject \"Cancel Pro\" at least 24 hours before renewal; access continues to the end of the paid period.",
+});
+async function findWaffoOrderId(env, email) {
+  const setup = await waffoReady(env);
+  if (!setup) return null;
+  const mode = waffoMode(env);
+  const query = `query ($storeId: String!) { subscriptionOrders(storeId: $storeId) { id buyerEmail status billingPeriod currentPeriodEnd testMode createdAt subscriptionProduct { id name } } }`;
+  const res = await waffoPost(env, "/v1/graphql", { query, variables: { storeId: setup.store_id } });
+  const orders = res.data?.data?.subscriptionOrders || res.data?.subscriptionOrders || [];
+  if (res.status >= 300 || !Array.isArray(orders)) return null;
+  const productIds = new Set([setup.products.monthly, setup.products.yearly]);
+  const mine = orders.filter((o) => String(o.buyerEmail || "").toLowerCase() === email
+    && productIds.has(o.subscriptionProduct?.id) && Boolean(o.testMode) === mode.test
+    && ["active", "past_due", "pending"].includes(String(o.status || "").toLowerCase()));
+  mine.sort((a, b) => Date.parse(b.currentPeriodEnd || b.createdAt || 0) - Date.parse(a.currentPeriodEnd || a.createdAt || 0));
+  return mine[0]?.id || null;
+}
+async function waffoCancel(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "auth_required", sign_in: "/api/auth/google/start?returnTo=/account/" }, 401);
+  if (!kvBound(env)) return kvNotBound();
+  const user = await loadUser(env, session.email);
+  if (!proActive(user, env)) return json({ ok: false, error: "no_active_subscription" }, 400);
+  const accessUntil = new Date(user.pro_until).toISOString();
+  if (["canceling", "canceled", "subscription.canceling", "subscription.canceled"].includes(user.subscription_status)) {
+    return json({ ok: true, already_canceling: true, status: "canceling", access_until: accessUntil, ...accountView(user, env) });
+  }
+  if (user.pro_source === "reviewer" || !waffoConfigured(env)) {
+    return json({ ok: false, error: "no_billing_subscription_on_file", access_until: accessUntil, ...cancelFallback(user) }, 409);
+  }
+  let orderId = typeof user.waffo_order_id === "string" && user.waffo_order_id.startsWith("ORD_") ? user.waffo_order_id : null;
+  if (!orderId) { try { orderId = await findWaffoOrderId(env, session.email.toLowerCase()); } catch { orderId = null; } }
+  if (!orderId) return json({ ok: false, error: "subscription_order_not_found", access_until: accessUntil, ...cancelFallback(user) }, 409);
+  let res;
+  try { res = await waffoPost(env, "/v1/actions/subscription-order/cancel-order", { orderId }); }
+  catch { return json({ ok: false, error: "cancel_request_failed", access_until: accessUntil, ...cancelFallback(user) }, 502); }
+  const d = unwrap(res.data) || {};
+  if (res.status >= 300 || !["canceling", "canceled"].includes(d.status)) {
+    const msg = res.data?.errors?.[0]?.message || d.message || null;
+    // Already canceling/canceled at Waffo counts as done, not an error.
+    if (msg && /current status: (canceling|canceled)/.test(msg)) {
+      user.subscription_status = "canceling"; user.waffo_order_id = orderId;
+      user.cancel_requested_at = user.cancel_requested_at || new Date().toISOString();
+      user.updated_at = new Date().toISOString();
+      await kvPut(env, userKey(session.email), user);
+      return json({ ok: true, already_canceling: true, status: "canceling", access_until: accessUntil, ...accountView(user, env) });
+    }
+    return json({ ok: false, error: "cancel_failed", http_status: res.status, waffo_message: msg, access_until: accessUntil, ...cancelFallback(user) }, 502);
+  }
+  user.subscription_status = d.status; // canceling (period end) | canceled
+  user.waffo_order_id = orderId;
+  user.cancel_requested_at = new Date().toISOString();
+  user.updated_at = new Date().toISOString();
+  // pro_until unchanged: entitlement runs to the end of the paid period.
+  await kvPut(env, userKey(session.email), user);
+  return json({ ok: true, status: d.status, access_until: accessUntil, ...accountView(user, env) });
 }
 
 async function waffoReconcile(request, env) {
@@ -523,5 +600,6 @@ export async function handleApi(request, env) {
   if (path === "/api/waffo/checkout" || path === "/api/pay/checkout") return waffoCheckout(request, env);
   if (path === "/api/waffo/webhook") return waffoWebhook(request, env);
   if (path === "/api/pay/reconcile" || path === "/api/waffo/reconcile") return waffoReconcile(request, env);
+  if (path === "/api/pay/cancel" || path === "/api/waffo/cancel-subscription") return waffoCancel(request, env);
   return json({ error: "not_found" }, 404);
 }
