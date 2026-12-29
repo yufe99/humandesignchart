@@ -14,6 +14,7 @@ CENTER_NAME={k:v['name'] for k,v in CENTERS.items()}
 def esc(s): return html.escape(str(s))
 def slug_profile(p): return p.replace('/','-')
 pages=[]  # (path,title,desc,body,extra_head)
+FAQ_HEADINGS={"es":"Preguntas frecuentes","pt":"Perguntas frequentes","de":"Häufige Fragen","fr":"Questions fréquentes","it":"Domande frequenti","nl":"Veelgestelde vragen","pl":"Często zadawane pytania"}
 def add(path,title,desc,body,faq=None,lang="en",alternates=None):
     pages.append((path,title,desc,body,faq or [],lang,alternates or []))
 NAV=[("Chart","/"),("Relationships","/relationships/"),("Types","/types/"),("Profiles","/profiles/"),("Authority","/authorities/"),
@@ -23,12 +24,32 @@ def render(path,title,desc,body,faq,lang="en",alternates=None):
     faq_html=""
     schema={"@context":"https://schema.org","@type":"WebPage","name":title,"description":desc,"url":canonical}
     if faq:
-        faq_html="<section class='card'><h2>Frequently asked questions</h2>"+"".join(
+        faq_html=f"<section class='card'><h2>{FAQ_HEADINGS.get((lang or 'en')[:2],'Frequently asked questions')}</h2>"+"".join(
             f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q,a in faq)+"</section>"
         schema={"@context":"https://schema.org","@graph":[schema,
           {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,
            "acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]}
-    nav="".join(f'<a href="{u}">{n}</a>' for n,u in NAV)
+    lang2=(lang or "en")[:2]
+    alt_map={hl:u for hl,u in (alternates or [])}
+    from i18n_pages import CONTENT as _C, LANG_ORDER, HREFLANG, MATRIX_SLUG
+    switcher="<span class='lang-switch'>"+" ".join(
+        (f"<b>{l.upper()}</b>" if l==lang2 else f'<a href="{alt_map.get(HREFLANG[l], "/"+l+"/" if l!="en" else "/")}">{l.upper()}</a>')
+        for l in LANG_ORDER)+"</span>"
+    if lang2 in _C:
+        c=_C[lang2]; nv=c["nav"]
+        nav_items=[(nv["chart"],f"/{lang2}/"),(nv["types"],f"/{lang2}/types/"),
+                   (nv["compat"],f"/{lang2}/compat/"),(nv["matrix"],f"/{lang2}/{MATRIX_SLUG[lang2]}/"),
+                   (nv["guide"],f"/{lang2}/guide/"),(nv["pricing"],f"/{lang2}/pricing/")]
+        brand_href=f"/{lang2}/"
+        ft=c["footer"]
+        footer_cols=f"""<div><b>{ft['tools']}</b><a href="/{lang2}/">{ft['free_chart']}</a><a href="/{lang2}/compat/">{ft['compat']}</a><a href="/{lang2}/{MATRIX_SLUG[lang2]}/">{ft['matrix']}</a><a href="/{lang2}/pricing/">{ft['pricing']}</a></div>
+<div><b>{ft['guides']}</b><a href="/{lang2}/guide/">{ft['guide']}</a><a href="/{lang2}/types/">{ft['types']}</a></div>
+<div><b>{ft['about']}</b><a href="/account/">{ft['account']}</a><a href="/refund/">{ft['refund']}</a><a href="/privacy/">{ft['privacy']}</a><a href="/terms/">{ft['terms']}</a></div>"""
+        contact_label=ft["contact"]; fine_text=ft["fine"]
+    else:
+        nav_items=NAV; brand_href="/"; footer_cols=None
+        contact_label="Contact"; fine_text="Human Design is a contemplative self-reflection system, not a science and not medical, psychological or financial advice. Your birth data is calculated in your browser and never uploaded."
+    nav="".join(f'<a href="{u}">{n}</a>' for n,u in nav_items)
     alt_html="".join(f'<link rel="alternate" hreflang="{hl}" href="{BASE}{u}">' for hl,u in (alternates or []))
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -40,15 +61,17 @@ def render(path,title,desc,body,faq,lang="en",alternates=None):
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');
 (function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","{CLARITY}");</script>
 <script type="application/ld+json">{json.dumps(schema)}</script>
-<link rel="stylesheet" href="/style.css?v=20261229ui3"></head><body>
-<header><a class="brand" href="/">Human Design Chart</a><nav>{nav}<span id="auth-slot"></span></nav></header>
+<link rel="stylesheet" href="/style.css?v=20261229i18n"></head><body>
+<header><a class="brand" href="{brand_href}">Human Design Chart</a><nav>{nav}{switcher}<span id="auth-slot"></span></nav></header>
 <main>{body}{faq_html}</main>
-<footer><div class="cols">
+<footer><div class="cols">{footer_cols if footer_cols else """
 <div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a><a href="/matrix-of-destiny-calculator/">Matrix of Destiny calculator</a><a href="/matrix-of-destiny-chart/">Matrix chart explained</a><a href="/matrix-destiny-compatibility/">Matrix compatibility</a><a href="/destiny-matrix-reading/">Destiny Matrix reading</a><a href="/es/matriz-del-destino/">Matriz del Destino (ES)</a><a href="/pt/matriz-do-destino/">Matriz do Destino (PT)</a><a href="/pricing/">Pricing</a></div>
 <div><b>Free guides</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a><a href="/how-to-read-human-design-chart/">How to read a chart</a><a href="/human-design-chart-explained/">Chart explained</a><a href="/human-design-type-test/">Type test</a><a href="/human-design-energy-types/">Energy types</a><a href="/celebrity-human-design-chart/">Celebrity charts</a><a href="/human-design-compatibility-chart/">Compatibility chart</a><a href="/gates/">64 Gates</a><a href="/channels/">36 Channels</a><a href="/library/">Library</a><a href="/blog/">Blog</a></div>
 <div><b>About</b><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/account/">Account</a><a href="/refund/">Refund Policy</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></div>
-</div><p>Contact: <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a></p>
-<p class="fine">Human Design is a contemplative self-reflection system, not a science and not medical, psychological or financial advice. Your birth data is calculated in your browser and never uploaded.</p>
+"""}</div>
+<p class="lang-links"><a href="/">English</a> · <a href="/es/">Español</a> · <a href="/pt/">Português</a> · <a href="/de/">Deutsch</a> · <a href="/fr/">Français</a> · <a href="/it/">Italiano</a> · <a href="/nl/">Nederlands</a> · <a href="/pl/">Polski</a></p>
+<p>{contact_label}: <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a></p>
+<p class="fine">{fine_text}</p>
 </footer><script src="/hd.js"></script><script src="/app.js"></script><script src="/account.js"></script></body></html>"""
 FORM="""<form id="chart-form" class="tool">
 <label>Birth date <input type="date" id="bdate" required></label>
@@ -566,6 +589,10 @@ add("/blog/","Human Design Blog — Guides and Explainers",
 # MATRIX OF DESTINY cluster (2026-12-29)
 from matrix_pages import build as _build_matrix
 _build_matrix(add)
+from i18n_pages import build as _build_i18n, alternates as _alts
+_build_i18n(add)
+_EN_CORE={"/":"home","/pricing/":"pricing","/types/":"types","/compatibility/":"compat","/what-is-human-design/":"guide"}
+pages=[(p,t,d,b,f,l,(_alts(_EN_CORE[p]) if p in _EN_CORE and not a else a)) for p,t,d,b,f,l,a in pages]
 # WRITE
 if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
@@ -578,7 +605,7 @@ for f in ("hd.js","style.css","app.js","account.js","matrix.js","wrangler.toml")
 shutil.copytree(os.path.join(os.path.dirname(OUT),"functions"),os.path.join(OUT,"functions"))
 urls=[p[0] for p in pages if p[0]!="/account/"]
 sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+\
- "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{'2026-12-29' if ('matrix' in u or 'matriz' in u) else ('2026-12-28' if u.startswith(('/gates/','/channels/')) and u not in ('/gates/','/channels/') else '2026-12-26')}</lastmod></url>\n" for u in urls)+"</urlset>\n"
+ "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{'2026-12-29' if ('matrix' in u or 'matriz' in u or u.startswith(('/es/','/pt/','/de/','/fr/','/it/','/nl/','/pl/'))) else ('2026-12-28' if u.startswith(('/gates/','/channels/')) and u not in ('/gates/','/channels/') else '2026-12-26')}</lastmod></url>\n" for u in urls)+"</urlset>\n"
 open(os.path.join(OUT,"sitemap.xml"),"w").write(sitemap)
 open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n- {BASE}/relationships/\n- {BASE}/parent-child/\n- {BASE}/couple/\n- {BASE}/business-partner/\n- {BASE}/matrix-of-destiny-calculator/\n- {BASE}/es/matriz-del-destino/\n- {BASE}/pt/matriz-do-destino/\n")
