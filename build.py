@@ -19,6 +19,24 @@ def add(path,title,desc,body,faq=None,lang="en",alternates=None):
     pages.append((path,title,desc,body,faq or [],lang,alternates or []))
 NAV=[("Chart","/"),("Relationships","/relationships/"),("Types","/types/"),("Profiles","/profiles/"),("Authority","/authorities/"),
 ("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Matrix of Destiny","/matrix-of-destiny-calculator/"),("Arcana","/arcana-calculator/"),("Pricing","/pricing/")]
+PROMO_2027={
+ "en":("✦ Free: Your 2027 Arcana — see what the year holds →","Close"),
+ "es":("✦ Gratis: Tu arcano de 2027 — descubre qué te depara el año →","Cerrar"),
+ "pt":("✦ Grátis: Seu arcano de 2027 — veja o que o ano reserva →","Fechar"),
+ "de":("✦ Kostenlos: Dein Arkana für 2027 — sieh, was das Jahr bringt →","Schließen"),
+ "fr":("✦ Gratuit : votre arcane 2027 — découvrez ce que l'année vous réserve →","Fermer"),
+ "it":("✦ Gratis: il tuo arcano del 2027 — scopri cosa ti riserva l'anno →","Chiudi"),
+ "nl":("✦ Gratis: jouw arcana voor 2027 — ontdek wat het jaar brengt →","Sluiten"),
+ "pl":("✦ Za darmo: Twoje arkanum na 2027 rok — zobacz, co przyniesie ten rok →","Zamknij"),
+}
+def promo_bar(path,lang2):
+    if path not in ("/","/es/","/pt/","/de/","/fr/","/it/","/nl/","/pl/"): return ""
+    text,close=PROMO_2027.get(lang2,PROMO_2027["en"])
+    href={"/es/":"/es/calculadora-de-arcanos/","/pt/":"/pt/calculadora-de-arcanos/"}.get(path,"/2027-arcana-calculator/")
+    return (f'<div class="promo-bar" id="promo-2027"><a href="{href}">{text}</a>'
+      f'<button type="button" class="promo-close" aria-label="{close}">×</button></div>'
+      "<script>(function(){var b=document.getElementById('promo-2027');try{if(localStorage.getItem('promo2027closed')){b.remove();return}}catch(e){}"
+      "b.querySelector('.promo-close').onclick=function(){try{localStorage.setItem('promo2027closed','1')}catch(e){}b.remove()}})();</script>")
 def render(path,title,desc,body,faq,lang="en",alternates=None):
     canonical=BASE+path
     faq_html=""
@@ -61,8 +79,8 @@ def render(path,title,desc,body,faq,lang="en",alternates=None):
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');
 (function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","{CLARITY}");</script>
 <script type="application/ld+json">{json.dumps(schema)}</script>
-<link rel="stylesheet" href="/style.css?v=20261229i18n"></head><body>
-<header><a class="brand" href="{brand_href}">Human Design Chart</a><nav>{nav}{switcher}<span id="auth-slot"></span></nav></header>
+<link rel="stylesheet" href="/style.css?v=20261229promo"></head><body>
+{promo_bar(path,lang2)}<header><a class="brand" href="{brand_href}">Human Design Chart</a><nav>{nav}{switcher}<span id="auth-slot"></span></nav></header>
 <main>{body}{faq_html}</main>
 <footer><div class="cols">{footer_cols if footer_cols else """
 <div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a><a href="/matrix-of-destiny-calculator/">Matrix of Destiny calculator</a><a href="/matrix-of-destiny-chart/">Matrix chart explained</a><a href="/matrix-destiny-compatibility/">Matrix compatibility</a><a href="/destiny-matrix-reading/">Destiny Matrix reading</a><a href="/arcana-calculator/">Arcana calculator</a><a href="/2027-arcana-calculator/">2027 arcana calculator</a><a href="/what-is-my-arcana/">What is my arcana?</a><a href="/arcana-number-calculator/">Arcana number calculator</a><a href="/es/calculadora-de-arcanos/">Calculadora de arcanos (ES)</a><a href="/pt/calculadora-de-arcanos/">Calculadora de arcanos (PT)</a><a href="/es/matriz-del-destino/">Matriz del Destino (ES)</a><a href="/pt/matriz-do-destino/">Matriz do Destino (PT)</a><a href="/pricing/">Pricing</a></div>
