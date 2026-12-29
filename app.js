@@ -9,9 +9,9 @@ function chartHTML(c){
  const chans=c.channels.length?c.channels.map(([a,b])=>`<a href="/channels/${a}-${b}/">${a}–${b}</a>`).join(', '):'None';
  return `<div class="result-head"><h2>Your chart: <b>${c.type}</b> ${c.profile}</h2>
  <p>Strategy: <b>${c.strategy}</b> · Authority: <b>${c.authority}</b> · Definition: <b>${c.definition}</b></p>
- <p><a style="color:#f5c542" href="/types/${TYPE_SLUG[c.type]}/">Read about ${c.type}s</a> ·
- <a style="color:#f5c542" href="/profiles/${c.profile.replace('/','-')}/">Profile ${c.profile}</a> ·
- <a style="color:#f5c542" href="/authorities/${AUTH_SLUG[c.authority]}/">${c.authority} authority</a></p></div>
+ <p><a style="color:#e8c98a" href="/types/${TYPE_SLUG[c.type]}/">Read about ${c.type}s</a> ·
+ <a style="color:#e8c98a" href="/profiles/${c.profile.replace('/','-')}/">Profile ${c.profile}</a> ·
+ <a style="color:#e8c98a" href="/authorities/${AUTH_SLUG[c.authority]}/">${c.authority} authority</a></p></div>
  <div class="card"><h3>Centers</h3><p>${centers}</p><h3>Defined channels</h3><p>${chans}</p>
  <h3>Activations (personality / design)</h3><table><tr><th>Body</th><th>Personality</th><th>Design</th></tr>${rows}</table>
  <p class="fine">Calculated in your browser. Near a boundary, birth time and timezone offset matter — see <a href="/about/">method</a>.</p></div>
