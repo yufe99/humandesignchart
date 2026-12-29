@@ -16,9 +16,14 @@ Build copies `functions/`, `account.js`, `wrangler.toml` into
   business-partner / personal): unlocks that one report kind on the
   account, no auto-renewal. 14-day refund if not opened.
 - Pro Monthly **$6.99/month**: unlimited full reports + personal
-  report + daily transit while active. Auto-renews; cancel by email
-  hello@humandesignchart.online subject "Cancel Pro" ≥24h before
-  renewal. Cheaper than a second single report — stated on pricing.
+  report + daily transit while active. Auto-renews; self-service
+  cancel on /account/ (2026-12-28 pilot: POST /api/pay/cancel ->
+  Waffo /v1/actions/subscription-order/cancel-order {orderId ORD_},
+  active -> canceling at period end, pro_until untouched; legacy
+  subscribers without a stored ORD_ id are looked up via GraphQL
+  subscriptionOrders; any failure falls back to prefilled email
+  hello@humandesignchart.online subject "Cancel Pro" ≥24h).
+  Cheaper than a second single report — stated on pricing.
 - Pro Yearly **$49/year** best value ($4.08/mo): everything in
   Monthly + annual transit overview + priority support.
 - Reviewer waffotester@gmail.com auto-gets Pro Yearly on login.
