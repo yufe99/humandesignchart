@@ -31,6 +31,9 @@ def tool(lang="en", example="1990-03-14"):
 ALTS = [("en","/arcana-calculator/"),("es","/es/calculadora-de-arcanos/"),
         ("pt-BR","/pt/calculadora-de-arcanos/"),("x-default","/arcana-calculator/")]
 
+CROSS_RZ = """<section class="card"><h2>Your arcana is the year. Your sign is the map.</h2>
+<p>An arcana tells you the theme of a year; astrology tells you where that theme plays out best. If you have ever wondered whether a different city would suit your chart better, our sister site <a href="https://realzodiactest.com/zodiac-city-match/">RealZodiacTest</a> runs a free Cosmic City Match quiz — your sign plus 18 lifestyle questions against 30 US cities, your #1 match revealed free. Planning 2027 with someone else? Check how your signs actually fit on the free <a href="https://realzodiactest.com/zodiac-compatibility/">zodiac compatibility test</a> (all 78 pairs, love/communication/trust scores), or pull your <a href="https://realzodiactest.com/big-three-calculator/">Sun, Moon and Rising signs</a> from a real ephemeris. Same deal as here: calculations free, deep written reports are the paid part.</p></section>"""
+
 YEAR_TABLE_INTRO = """<section class="card"><h2>All 22 arcanas as a year theme</h2>
 <p>Whatever number the calculator gives you for 2027, read it in three passes: the gift first (what the year rewards), the watch-out second (how the same energy trips you), and one concrete practice third. A year arcana is weather, not fate — it describes the prevailing wind, and you still steer.</p></section>"""
 
@@ -59,6 +62,7 @@ def build(add):
 <p>The month-by-month preview and ten-year timeline under your result use the same published formula, rolled forward. Treat them as a planning rhythm — which months ask for visibility, which for repair — not as a forecast. If you want the love and money lines too, they live on the full <a href="/matrix-of-destiny-calculator/">matrix chart</a>; if you are comparing two people, use the <a href="/matrix-destiny-compatibility/">compatibility calculator</a>. New to the vocabulary? <a href="/what-is-my-arcana/">What is my arcana?</a> explains each position in plain language, and the <a href="/2027-arcana-calculator/">2027 arcana page</a> goes deep on the year itself.</p></section>
 {YEAR_TABLE_INTRO}
 {arcana_table()}
+{CROSS_RZ}
 {FUNNEL}""",
       [("What is an arcana calculator?","A tool that turns your birth date into Major Arcana numbers (1–22) using Matrix of Destiny arithmetic: personal arcana from the birth day, talent from the month, center from the full date, and a year arcana for a chosen year such as 2027."),
        ("How is my 2027 arcana calculated?","Reduce your birth day to 22 or below, add your birth month, add 11 (2+0+2+7), then reduce again by adding digits if the total is above 22. Example: 14 March → 14+3+11=28 → 10, Wheel of Fortune."),
@@ -85,6 +89,7 @@ def build(add):
 <p>Want the whole map instead of one year? Your free <a href="/matrix-of-destiny-calculator/">Matrix of Destiny chart</a> adds heart, money line and karmic tail; the <a href="/destiny-matrix-reading/">reading guide</a> shows the order to read them in. The deep written version — your chart interpreted in full, in writing — is the $9.90 report below, the same price as ever; the 2027 calculation itself stays free.</p></section>
 {YEAR_TABLE_INTRO}
 {arcana_table()}
+{CROSS_RZ}
 {FUNNEL}""",
       [("What is the collective arcana of 2027?","11, Strength, because 2+0+2+7=11 in the Marseille numbering where 11 is Strength and 8 is Justice. It is the shared background theme; your personal 2027 arcana combines it with your birth day and month."),
        ("When does my 2027 arcana start — January 1 or my birthday?","This calculator uses the calendar year. Some Matrix schools switch on the birthday; if yours falls late in 2027, treat the result as the theme that fully arrives then."),
@@ -159,6 +164,8 @@ def build(add):
 <section class="card"><h2>Cómo leer tu resultado sin sobreinterpretarlo</h2>
 <p>Empieza por el centro, no por el número llamativo del año. El centro es la habitación en la que vives; el arcano de 2027 es el clima de este año fuera de la ventana. Un centro Ermitaño (9) en un año Rueda de la Fortuna (10) no significa “llega la suerte, abandona tu soledad”, sino algo más parecido a “los giros te encuentran mientras haces trabajo profundo, así que mantente localizable”. La vista mes a mes y la línea de diez años bajo tu resultado usan la misma fórmula publicada: úsalas como ritmo de planificación, no como predicción.</p>
 <p>¿Quieres también las líneas del amor y del dinero? Viven en la <a href="/es/matriz-del-destino/">matriz completa gratuita</a>. Y la versión profunda por escrito — tu carta interpretada en detalle — es el informe de $9.90 de abajo; el cálculo de arcanos, como siempre aquí, es gratis y sin registro.</p></section>
+<section class="card"><h2>Tu arcano es el año. Tu signo es el mapa.</h2>
+<p>El arcano marca el tema del año; la astrología dice dónde se vive mejor. En nuestro sitio hermano <a href="https://realzodiactest.com/es/city/">RealZodiacTest</a> puedes descubrir gratis tu ciudad ideal según tu signo y tu estilo de vida (tu resultado n.º 1 es gratis), o revisar la <a href="https://realzodiactest.com/es/compat/">compatibilidad de signos</a> con quien compartas tu 2027. Como aquí: los cálculos son gratis, los informes profundos son la parte de pago.</p></section>
 <section class="locked"><p class="eyebrow">Profundiza, por escrito</p><h2>Tus números son gratis. La interpretación es donde se vuelve personal.</h2><p>El resultado completo de arriba no cuesta nada y nunca costará. Si quieres esa misma profundidad aplicada a tu carta de Diseño Humano — tipo, autoridad, perfil y cómo te conectas con las personas cercanas — nuestros informes escritos cuestan <b>$9.90 pago único</b> (ilimitados con Pro), sin renovación automática en informes individuales.</p><p><a class="cta" href="/es/pricing/">Ver precios</a> <a class="cta" href="/es/compat/">Compatibilidad</a></p></section>""",
       [("¿Cómo se calcula mi arcano de 2027?","Reduce tu día de nacimiento a 22 o menos, suma tu mes, suma 11 (2+0+2+7) y reduce de nuevo si pasa de 22. Ejemplo: 14 de marzo → 14+3+11=28 → 10, La Rueda de la Fortuna."),
        ("¿Necesito mi hora o lugar de nacimiento?","No. Solo se usa la fecha: día, mes y año."),
@@ -188,6 +195,8 @@ def build(add):
 <section class="card"><h2>Como ler seu resultado sem exagerar</h2>
 <p>Comece pelo centro, não pelo número chamativo do ano. O centro é o quarto onde você mora; o arcano de 2027 é o clima deste ano do lado de fora da janela. Um centro Eremita (9) num ano Roda da Fortuna (10) não significa “a sorte chega, abandone a solidão”, e sim algo como “as viradas encontram você enquanto faz trabalho profundo, então continue alcançável”. A prévia mês a mês e a linha de dez anos abaixo do seu resultado usam a mesma fórmula publicada: use como ritmo de planejamento, não como previsão.</p>
 <p>Quer também as linhas do amor e do dinheiro? Elas vivem na <a href="/pt/matriz-do-destino/">matriz completa gratuita</a>. E a versão profunda por escrito — seu mapa interpretado em detalhe — é o relatório de $9.90 abaixo; o cálculo de arcanos, como sempre aqui, é grátis e sem cadastro.</p></section>
+<section class="card"><h2>Seu arcano é o ano. Seu signo é o mapa.</h2>
+<p>O arcano marca o tema do ano; a astrologia diz onde ele se vive melhor. No nosso site irmão <a href="https://realzodiactest.com/pt/city/">RealZodiacTest</a> você descobre grátis sua cidade ideal pelo seu signo e estilo de vida (o resultado n.º 1 é grátis) ou confere a <a href="https://realzodiactest.com/pt/compat/">compatibilidade de signos</a> com quem vai dividir seu 2027. Como aqui: os cálculos são grátis, os relatórios profundos são a parte paga.</p></section>
 <section class="locked"><p class="eyebrow">Aprofunde, por escrito</p><h2>Seus números são grátis. A interpretação é onde fica pessoal.</h2><p>O resultado completo acima não custa nada e nunca custará. Se você quer a mesma profundidade aplicada ao seu mapa de Desenho Humano — tipo, autoridade, perfil e como você se conecta com as pessoas próximas — nossos relatórios escritos custam <b>$9.90 pagamento único</b> (ilimitados com o Pro), sem renovação automática em relatórios individuais.</p><p><a class="cta" href="/pt/pricing/">Ver preços</a> <a class="cta" href="/pt/compat/">Compatibilidade</a></p></section>""",
       [("Como calculo meu arcano de 2027?","Reduza seu dia de nascimento a 22 ou menos, some seu mês, some 11 (2+0+2+7) e reduza de novo se passar de 22. Exemplo: 14 de março → 14+3+11=28 → 10, A Roda da Fortuna."),
        ("Preciso da hora ou do local de nascimento?","Não. Só a data é usada: dia, mês e ano."),
