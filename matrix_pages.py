@@ -29,13 +29,23 @@ FUNNEL="""<section class="locked"><p class="eyebrow">Go deeper, in writing</p><h
 def tool(lang="en",compat=False,example="1990-05-17",example2="1992-03-08"):
     T={"en":("Your birth date","Partner's birth date","Calculate my matrix","Try the example","Free · no sign-up · calculated in your browser, nothing uploaded."),
        "es":("Tu fecha de nacimiento","Fecha de nacimiento de tu pareja","Calcular mi matriz","Probar el ejemplo","Gratis · sin registro · se calcula en tu navegador, nada se sube."),
-       "pt":("Sua data de nascimento","Data de nascimento do parceiro","Calcular minha matriz","Testar o exemplo","Grátis · sem cadastro · calculado no seu navegador, nada é enviado.")}[lang]
+       "pt":("Sua data de nascimento","Data de nascimento do parceiro","Calcular minha matriz","Testar o exemplo","Grátis · sem cadastro · calculado no seu navegador, nada é enviado."),
+       "de":("Dein Geburtsdatum","Geburtsdatum des Partners","Meine Matrix berechnen","Beispiel testen","Kostenlos · ohne Anmeldung · im Browser berechnet, nichts wird hochgeladen."),
+       "fr":("Ta date de naissance","Date de naissance du partenaire","Calculer ma matrice","Essayer l'exemple","Gratuit · sans inscription · calculé dans ton navigateur, rien n'est envoyé."),
+       "it":("La tua data di nascita","Data di nascita del partner","Calcola la mia matrice","Prova l'esempio","Gratis · senza registrazione · calcolato nel browser, nulla viene caricato."),
+       "nl":("Je geboortedatum","Geboortedatum van je partner","Bereken mijn matrix","Probeer het voorbeeld","Gratis · zonder registratie · berekend in je browser, niets wordt geüpload."),
+       "pl":("Twoja data urodzenia","Data urodzenia partnera","Oblicz moją matrycę","Wypróbuj przykład","Za darmo · bez rejestracji · obliczane w przeglądarce, nic nie jest wysyłane.")}[lang]
     # Custom Day/Month/Year selects: a native <input type=date> renders its
     # segment labels (e.g. 年/月/日) in the visitor's browser language,
     # which leaked Chinese into the es/pt pages. Selects stay localized.
     DMY={"en":("Day","Month","Year",["January","February","March","April","May","June","July","August","September","October","November","December"]),
          "es":("Día","Mes","Año",["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"]),
-         "pt":("Dia","Mês","Ano",["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"])}[lang]
+         "pt":("Dia","Mês","Ano",["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"]),
+         "de":("Tag","Monat","Jahr",["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"]),
+         "fr":("Jour","Mois","Année",["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]),
+         "it":("Giorno","Mese","Anno",["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"]),
+         "nl":("Dag","Maand","Jaar",["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"]),
+         "pl":("Dzień","Miesiąc","Rok",["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"])}[lang]
     def date_fields(name):
         days="".join(f'<option value="{d}">{d}</option>' for d in range(1,32))
         months="".join(f'<option value="{i+1}">{m}</option>' for i,m in enumerate(DMY[3]))
@@ -55,7 +65,7 @@ def tool(lang="en",compat=False,example="1990-05-17",example2="1992-03-08"):
 def arcana_table():
     rows="".join(f"<tr><td><b>{n}</b></td><td>{name}</td><td>{gift}</td><td>{shadow}</td></tr>" for n,name,gift,shadow in ARCANA)
     return f"""<section class="card"><h2>The 22 arcana at a glance</h2><p>Every position in the matrix holds one of these numbers. The same arcanum reads differently by position — a 7 in the center is your comfort zone, a 7 on the money line is how income likes to arrive — but the core flavor stays:</p><table><tr><th>#</th><th>Arcanum</th><th>In flow</th><th>Watch-out</th></tr>{rows}</table></section>"""
-ALTS=[("en","/matrix-of-destiny-calculator/"),("es","/es/matriz-del-destino/"),("pt-BR","/pt/matriz-do-destino/"),("x-default","/matrix-of-destiny-calculator/")]
+ALTS=[("en","/matrix-of-destiny-calculator/"),("es","/es/matriz-del-destino/"),("pt-BR","/pt/matriz-do-destino/"),("de","/de/schicksalsmatrix-rechner/"),("fr","/fr/matrice-du-destin/"),("it","/it/matrice-del-destino/"),("nl","/nl/bestemmingsmatrix/"),("pl","/pl/matryca-losu/"),("x-default","/matrix-of-destiny-calculator/")]
 
 def build(add):
     # 1 MAIN CALCULATOR
