@@ -49,7 +49,9 @@
       slot.innerHTML = '<a href="/account/">' + (u.picture ? '<img class="avatar" src="' + u.picture + '" alt="">' : "") +
         (u.name || u.email) + ' · <b>' + u.plan_label + "</b></a>";
     } else if (status && status.sign_in_ready) {
-      slot.innerHTML = '<a href="/api/auth/google/start?returnTo=' + encodeURIComponent(location.pathname) + '">Sign in</a>';
+      var signInLabels={es:'Iniciar sesión',pt:'Entrar',de:'Anmelden',fr:'Se connecter',it:'Accedi',nl:'Inloggen',pl:'Zaloguj się'};
+      var lg=(document.documentElement.lang||'en').slice(0,2);
+      slot.innerHTML = '<a href="/api/auth/google/start?returnTo=' + encodeURIComponent(location.pathname) + '">' + (signInLabels[lg]||'Sign in') + '</a>';
     } else {
       slot.innerHTML = '<a href="/account/">Account</a>';
     }
