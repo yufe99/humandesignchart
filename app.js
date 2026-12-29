@@ -33,13 +33,13 @@ function funnelHTML(c){return `<section class="next-steps"><h2>Your next steps, 
  </section>`;}
 document.addEventListener('DOMContentLoaded',()=>{
  const f=document.getElementById('chart-form');
- if(f)f.addEventListener('submit',e=>{e.preventDefault();
+ if(f&&!f.dataset.lang)f.addEventListener('submit',e=>{e.preventDefault();
   const no=document.getElementById('notime')&&document.getElementById('notime').checked;
   const c=parseDT(document.getElementById('bdate').value,no?'12:00':document.getElementById('btime').value,document.getElementById('btz').value);
   document.getElementById('result').innerHTML=chartHTML(c);
   document.getElementById('result').scrollIntoView({behavior:'smooth'});});
  const cf=document.getElementById('compat-form');
- if(cf)cf.addEventListener('submit',e=>{e.preventDefault();
+ if(cf&&!cf.dataset.lang)cf.addEventListener('submit',e=>{e.preventDefault();
   const A=parseDT(document.getElementById('adate').value,document.getElementById('atime').value,document.getElementById('atz').value);
   const B=parseDT(document.getElementById('bdate2').value,document.getElementById('btime2').value,document.getElementById('btz2').value);
   const em=CHANNELS.filter(([a,b])=>(A.gates.includes(a)&&!A.gates.includes(b)&&B.gates.includes(b)&&!B.gates.includes(a))||(A.gates.includes(b)&&!A.gates.includes(a)&&B.gates.includes(a)&&!B.gates.includes(b)));
@@ -116,3 +116,85 @@ document.addEventListener('hd-unlocked',e=>{
  const note=document.createElement('p'); note.className='fine';
  note.textContent='Your full report is unlocked: submit the form above and the complete interpretation appears under the preview.';
  form.parentElement.appendChild(note);});
+// --- i18n result rendering (2026-12-29) ---
+const HD_I18N={
+es:{centerNames:{head:'Cabeza',ajna:'Ajna',throat:'Garganta',g:'G',heart:'Corazón','solar-plexus':'Plexo Solar',sacral:'Sacral',spleen:'Bazo',root:'Raíz'},
+types:{'Generator':'Generador','Manifesting Generator':'Generador Manifestante','Manifestor':'Manifestador','Projector':'Proyector','Reflector':'Reflector'},
+strategies:{'Wait to respond':'Esperar para responder','Wait to respond, then inform':'Esperar para responder y luego informar','Inform before acting':'Informar antes de actuar','Wait for the invitation':'Esperar la invitación','Wait a lunar cycle':'Esperar un ciclo lunar'},
+authorities:{'Emotional':'Emocional','Sacral':'Sacral','Splenic':'Esplénica','Ego Manifested':'Ego manifestada','Ego Projected':'Ego proyectada','Self-Projected':'Autoproyectada','Mental / Environment':'Mental / entorno','Lunar':'Lunar'},
+yourChart:'Tu carta',strategy:'Estrategia',authority:'Autoridad interior',definition:'Definición',centers:'Centros',defined:'Definido',open:'Abierto',channels:'Canales definidos',none:'Ninguno',activations:'Activaciones (personalidad / diseño)',body:'Cuerpo',personality:'Personalidad',design:'Diseño',calcNote:'Calculado en tu navegador. Cerca de un límite, la hora y la zona horaria importan.',nextSteps:'Tus próximos pasos',compat:'Compatibilidad',pricing:'Ver planes y precios',fullReport:'¿Quieres la interpretación completa de tu carta? Tu informe personal escrito cuesta $9.90 como informe único, o ilimitado con Pro Mensual ($6.99/mes) y Pro Anual ($49/año, mejor valor).',em:'Canales electromagnéticos',emNote:'completados solo juntos: atracción + fricción',sharedGates:'Puertas compartidas',definedCenters:'centros definidos',invalid:'Ingresa una fecha de nacimiento válida.'},
+pt:{centerNames:{head:'Cabeça',ajna:'Ajna',throat:'Garganta',g:'G',heart:'Coração','solar-plexus':'Plexo Solar',sacral:'Sacral',spleen:'Baço',root:'Raiz'},
+types:{'Generator':'Gerador','Manifesting Generator':'Gerador Manifestante','Manifestor':'Manifestador','Projector':'Projetor','Reflector':'Refletor'},
+strategies:{'Wait to respond':'Esperar para responder','Wait to respond, then inform':'Esperar para responder e depois informar','Inform before acting':'Informar antes de agir','Wait for the invitation':'Esperar o convite','Wait a lunar cycle':'Esperar um ciclo lunar'},
+authorities:{'Emotional':'Emocional','Sacral':'Sacral','Splenic':'Esplênica','Ego Manifested':'Ego manifestada','Ego Projected':'Ego projetada','Self-Projected':'Autoprojetada','Mental / Environment':'Mental / ambiente','Lunar':'Lunar'},
+yourChart:'Seu mapa',strategy:'Estratégia',authority:'Autoridade interior',definition:'Definição',centers:'Centros',defined:'Definido',open:'Aberto',channels:'Canais definidos',none:'Nenhum',activations:'Ativações (personalidade / desenho)',body:'Corpo',personality:'Personalidade',design:'Desenho',calcNote:'Calculado no seu navegador. Perto de um limite, o horário e o fuso importam.',nextSteps:'Seus próximos passos',compat:'Compatibilidade',pricing:'Ver planos e preços',fullReport:'Quer a interpretação completa do seu mapa? Seu relatório pessoal escrito custa $9.90 como relatório único, ou ilimitado com Pro Mensal ($6.99/mês) e Pro Anual ($49/ano, melhor valor).',em:'Canais eletromagnéticos',emNote:'completados só juntos: atração + fricção',sharedGates:'Portões compartilhados',definedCenters:'centros definidos',invalid:'Insira uma data de nascimento válida.'},
+de:{centerNames:{head:'Kopf',ajna:'Ajna',throat:'Kehle',g:'G',heart:'Herz','solar-plexus':'Solarplexus',sacral:'Sakral',spleen:'Milz',root:'Wurzel'},
+types:{'Generator':'Generator','Manifesting Generator':'Manifestierender Generator','Manifestor':'Manifestor','Projector':'Projektor','Reflector':'Reflektor'},
+strategies:{'Wait to respond':'Warten, um zu reagieren','Wait to respond, then inform':'Warten, reagieren, dann informieren','Inform before acting':'Informieren, bevor du handelst','Wait for the invitation':'Auf die Einladung warten','Wait a lunar cycle':'Einen Mondzyklus warten'},
+authorities:{'Emotional':'Emotional','Sacral':'Sakral','Splenic':'Milz','Ego Manifested':'Ego manifestiert','Ego Projected':'Ego projiziert','Self-Projected':'Selbstprojiziert','Mental / Environment':'Mental / Umgebung','Lunar':'Lunar'},
+yourChart:'Dein Chart',strategy:'Strategie',authority:'Innere Autorität',definition:'Definition',centers:'Zentren',defined:'Definiert',open:'Offen',channels:'Definierte Kanäle',none:'Keine',activations:'Aktivierungen (Persönlichkeit / Design)',body:'Körper',personality:'Persönlichkeit',design:'Design',calcNote:'In deinem Browser berechnet. Nahe einer Grenze zählen Geburtszeit und Zeitzone.',nextSteps:'Deine nächsten Schritte',compat:'Kompatibilität',pricing:'Pläne und Preise ansehen',fullReport:'Willst du die vollständige Deutung deines Charts? Dein persönlicher schriftlicher Bericht kostet $9.90 als Einzelbericht oder unbegrenzt mit Pro Monatlich ($6.99/Monat) und Pro Jährlich ($49/Jahr, bester Wert).',em:'Elektromagnetische Kanäle',emNote:'nur gemeinsam vervollständigt: Anziehung + Reibung',sharedGates:'Gemeinsame Tore',definedCenters:'definierte Zentren',invalid:'Bitte gib ein gültiges Geburtsdatum ein.'},
+fr:{centerNames:{head:'Tête',ajna:'Ajna',throat:'Gorge',g:'G',heart:'Cœur','solar-plexus':'Plexus solaire',sacral:'Sacral',spleen:'Rate',root:'Racine'},
+types:{'Generator':'Générateur','Manifesting Generator':'Générateur Manifesteur','Manifestor':'Manifesteur','Projector':'Projecteur','Reflector':'Réflecteur'},
+strategies:{'Wait to respond':'Attendre pour répondre','Wait to respond, then inform':"Attendre pour répondre, puis informer",'Inform before acting':"Informer avant d'agir",'Wait for the invitation':"Attendre l'invitation",'Wait a lunar cycle':'Attendre un cycle lunaire'},
+authorities:{'Emotional':'Émotionnelle','Sacral':'Sacrale','Splenic':'Splénique','Ego Manifested':'Ego manifestée','Ego Projected':'Ego projetée','Self-Projected':'Auto-projetée','Mental / Environment':'Mentale / environnement','Lunar':'Lunaire'},
+yourChart:'Ta carte',strategy:'Stratégie',authority:'Autorité intérieure',definition:'Définition',centers:'Centres',defined:'Défini',open:'Ouvert',channels:'Canaux définis',none:'Aucun',activations:'Activations (personnalité / design)',body:'Corps',personality:'Personnalité',design:'Design',calcNote:'Calculé dans ton navigateur. Près d’une limite, l’heure et le fuseau comptent.',nextSteps:'Tes prochaines étapes',compat:'Compatibilité',pricing:'Voir les plans et tarifs',fullReport:'Tu veux l’interprétation complète de ta carte ? Ton rapport personnel écrit coûte $9.90 en rapport unique, ou illimité avec Pro Mensuel ($6.99/mois) et Pro Annuel ($49/an, meilleur rapport).',em:'Canaux électromagnétiques',emNote:'complétés seulement ensemble : attraction + friction',sharedGates:'Portes partagées',definedCenters:'centres définis',invalid:'Saisis une date de naissance valide.'},
+it:{centerNames:{head:'Testa',ajna:'Ajna',throat:'Gola',g:'G',heart:'Cuore','solar-plexus':'Plesso Solare',sacral:'Sacrale',spleen:'Milza',root:'Radice'},
+types:{'Generator':'Generatore','Manifesting Generator':'Generatore Manifestante','Manifestor':'Manifestatore','Projector':'Proiettore','Reflector':'Riflettore'},
+strategies:{'Wait to respond':'Aspettare per rispondere','Wait to respond, then inform':'Aspettare per rispondere, poi informare','Inform before acting':'Informare prima di agire','Wait for the invitation':"Aspettare l'invito",'Wait a lunar cycle':'Aspettare un ciclo lunare'},
+authorities:{'Emotional':'Emotiva','Sacral':'Sacrale','Splenic':'Splenica','Ego Manifested':'Ego manifestata','Ego Projected':'Ego proiettata','Self-Projected':'Autoproiettata','Mental / Environment':'Mentale / ambiente','Lunar':'Lunare'},
+yourChart:'La tua carta',strategy:'Strategia',authority:'Autorità interiore',definition:'Definizione',centers:'Centri',defined:'Definito',open:'Aperto',channels:'Canali definiti',none:'Nessuno',activations:'Attivazioni (personalità / disegno)',body:'Corpo',personality:'Personalità',design:'Disegno',calcNote:'Calcolato nel browser. Vicino a un confine contano ora e fuso orario.',nextSteps:'I tuoi prossimi passi',compat:'Compatibilità',pricing:'Vedi piani e prezzi',fullReport:'Vuoi l’interpretazione completa della tua carta? Il rapporto personale scritto costa $9.90 come singolo rapporto, o illimitato con Pro Mensile ($6.99/mese) e Pro Annuale ($49/anno, miglior valore).',em:'Canali elettromagnetici',emNote:'completati solo insieme: attrazione + attrito',sharedGates:'Porte condivise',definedCenters:'centri definiti',invalid:'Inserisci una data di nascita valida.'},
+nl:{centerNames:{head:'Hoofd',ajna:'Ajna',throat:'Keel',g:'G',heart:'Hart','solar-plexus':'Zonnevlecht',sacral:'Sacraal',spleen:'Milt',root:'Wortel'},
+types:{'Generator':'Generator','Manifesting Generator':'Manifesterende Generator','Manifestor':'Manifestor','Projector':'Projector','Reflector':'Reflector'},
+strategies:{'Wait to respond':'Wachten om te reageren','Wait to respond, then inform':'Wachten, reageren, dan informeren','Inform before acting':'Informeren voordat je handelt','Wait for the invitation':'Wachten op de uitnodiging','Wait a lunar cycle':'Een maancyclus wachten'},
+authorities:{'Emotional':'Emotioneel','Sacral':'Sacraal','Splenic':'Milt','Ego Manifested':'Ego gemanifesteerd','Ego Projected':'Ego geprojecteerd','Self-Projected':'Zelfgeprojecteerd','Mental / Environment':'Mentaal / omgeving','Lunar':'Lunair'},
+yourChart:'Jouw chart',strategy:'Strategie',authority:'Innerlijke autoriteit',definition:'Definitie',centers:'Centra',defined:'Gedefinieerd',open:'Open',channels:'Gedefinieerde kanalen',none:'Geen',activations:'Activaties (persoonlijkheid / design)',body:'Lichaam',personality:'Persoonlijkheid',design:'Design',calcNote:'Berekend in je browser. Dicht bij een grens tellen geboortetijd en tijdzone.',nextSteps:'Jouw volgende stappen',compat:'Compatibiliteit',pricing:'Bekijk plannen en prijzen',fullReport:'Wil je de volledige interpretatie van je chart? Je persoonlijke schriftelijke rapport kost $9.90 als los rapport, of onbeperkt met Pro Maandelijks ($6.99/maand) en Pro Jaarlijks ($49/jaar, beste waarde).',em:'Elektromagnetische kanalen',emNote:'alleen samen voltooid: aantrekking + wrijving',sharedGates:'Gedeelde poorten',definedCenters:'gedefinieerde centra',invalid:'Voer een geldige geboortedatum in.'},
+pl:{centerNames:{head:'Głowa',ajna:'Ajna',throat:'Gardło',g:'G',heart:'Serce','solar-plexus':'Splot Słoneczny',sacral:'Sakralne',spleen:'Śledziona',root:'Korzeń'},
+types:{'Generator':'Generator','Manifesting Generator':'Generator Manifestujący','Manifestor':'Manifestor','Projector':'Projektor','Reflector':'Reflektor'},
+strategies:{'Wait to respond':'Czekać, by odpowiedzieć','Wait to respond, then inform':'Czekać, odpowiedzieć, potem informować','Inform before acting':'Informować przed działaniem','Wait for the invitation':'Czekać na zaproszenie','Wait a lunar cycle':'Czekać cykl księżycowy'},
+authorities:{'Emotional':'Emocjonalny','Sacral':'Sakralny','Splenic':'Śledzionowy','Ego Manifested':'Ego manifestowane','Ego Projected':'Ego projektowane','Self-Projected':'Samoprojektowane','Mental / Environment':'Mentalny / otoczenie','Lunar':'Księżycowy'},
+yourChart:'Twój wykres',strategy:'Strategia',authority:'Wewnętrzny autorytet',definition:'Definicja',centers:'Centra',defined:'Zdefiniowane',open:'Otwarte',channels:'Zdefiniowane kanały',none:'Brak',activations:'Aktywacje (osobowość / design)',body:'Ciało',personality:'Osobowość',design:'Design',calcNote:'Obliczone w przeglądarce. Blisko granicy liczą się godzina i strefa czasowa.',nextSteps:'Twoje kolejne kroki',compat:'Kompatybilność',pricing:'Zobacz plany i ceny',fullReport:'Chcesz pełną interpretację swojego wykresu? Osobisty raport pisemny kosztuje $9.90 jako pojedynczy raport albo bez limitu z Pro Miesięcznym ($6.99/mies.) i Pro Rocznym ($49/rok, najlepsza wartość).',em:'Kanały elektromagnetyczne',emNote:'uzupełniane tylko razem: przyciąganie + tarcie',sharedGates:'Wspólne bramy',definedCenters:'zdefiniowane centra',invalid:'Podaj prawidłową datę urodzenia.'}};
+function hdLang(){const l=(document.documentElement.lang||'en').slice(0,2);return HD_I18N[l]?l:null;}
+function readSelectDate(prefix){
+ const d=document.getElementById(prefix+'d'),m=document.getElementById(prefix+'m'),y=document.getElementById(prefix+'y');
+ if(!d||!m||!y||!d.value||!m.value||!y.value)return null;
+ const hh=document.getElementById(prefix+'hh'),mm=document.getElementById(prefix+'mm');
+ return {y:+y.value,m:+m.value,d:+d.value,hh:hh?+hh.value:12,mm:mm?+mm.value:0};}
+function chartHTMLi18n(c,lang){
+ const t=HD_I18N[lang];
+ const rows=BODIES.map(b=>`<tr><td>${b}</td><td>${c.pers[b].gate}.${c.pers[b].line}</td><td>${c.des[b].gate}.${c.des[b].line}</td></tr>`).join('');
+ const centers=Object.keys(t.centerNames).map(k=>`<span>${t.centerNames[k]}: <b>${c.defined.includes(k)?t.defined:t.open}</b></span>`).join(' · ');
+ const chans=c.channels.length?c.channels.map(([a,b])=>`${a}–${b}`).join(', '):t.none;
+ return `<div class="result-head"><h2>${t.yourChart}: <b>${t.types[c.type]||c.type}</b> ${c.profile}</h2>
+ <p>${t.strategy}: <b>${t.strategies[c.strategy]||c.strategy}</b> · ${t.authority}: <b>${t.authorities[c.authority]||c.authority}</b> · ${t.definition}: <b>${c.definition}</b></p></div>
+ <div class="card"><h3>${t.centers}</h3><p>${centers}</p><h3>${t.channels}</h3><p>${chans}</p>
+ <h3>${t.activations}</h3><table><tr><th>${t.body}</th><th>${t.personality}</th><th>${t.design}</th></tr>${rows}</table>
+ <p class="fine">${t.calcNote}</p></div>
+ <section class="next-steps"><h2>${t.nextSteps}</h2>
+ <div class="funnel-note">${t.fullReport} <a href="/${lang}/pricing/">${t.pricing}</a></div>
+ <p><a href="/${lang}/compat/">${t.compat}</a> · <a href="/${lang}/types/">${t.centers}</a> · <a href="/${lang}/guide/">${t.strategy}</a></p></section>`;}
+document.addEventListener('DOMContentLoaded',()=>{
+ const lang=hdLang(); if(!lang)return;
+ const f=document.getElementById('chart-form');
+ if(f&&f.dataset.lang)f.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();
+  const v=readSelectDate('b');const out=document.getElementById('result');
+  if(!v){out.innerHTML='<p class="mx-err">'+HD_I18N[lang].invalid+'</p>';return;}
+  const no=document.getElementById('notime')&&document.getElementById('notime').checked;
+  const c=computeChart(v.y,v.m,v.d,no?12:v.hh,no?0:v.mm,parseFloat(document.getElementById('btz').value));
+  out.innerHTML=chartHTMLi18n(c,lang);out.scrollIntoView({behavior:'smooth'});},true);
+ const cf=document.getElementById('compat-form');
+ if(cf&&cf.dataset.lang)cf.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();
+  const t=HD_I18N[lang];const va=readSelectDate('a'),vb=readSelectDate('b2');
+  const out=document.getElementById('compat-result');
+  if(!va||!vb){out.innerHTML='<p class="mx-err">'+t.invalid+'</p>';return;}
+  const A=computeChart(va.y,va.m,va.d,va.hh,va.mm,parseFloat(document.getElementById('atz').value));
+  const B=computeChart(vb.y,vb.m,vb.d,vb.hh,vb.mm,parseFloat(document.getElementById('b2tz').value));
+  const em=CHANNELS.filter(([a,b])=>(A.gates.includes(a)&&!A.gates.includes(b)&&B.gates.includes(b)&&!B.gates.includes(a))||(A.gates.includes(b)&&!A.gates.includes(a)&&B.gates.includes(a)&&!B.gates.includes(b)));
+  const shared=A.gates.filter(g=>B.gates.includes(g));
+  out.innerHTML=`<div class="card"><h2>${t.types[A.type]||A.type} ${A.profile} + ${t.types[B.type]||B.type} ${B.profile}</h2>
+   <p><b>${t.em}</b> (${t.emNote}): ${em.length?em.map(([a,b])=>a+'–'+b).join(', '):t.none}</p>
+   <p><b>${t.sharedGates}:</b> ${shared.length?shared.join(', '):t.none}</p>
+   <p><b>A ${t.definedCenters}:</b> ${A.defined.map(k=>t.centerNames[k]).join(', ')||t.none}<br>
+   <b>B ${t.definedCenters}:</b> ${B.defined.map(k=>t.centerNames[k]).join(', ')||t.none}</p>
+   <div class="funnel-note">${t.fullReport} <a href="/${lang}/pricing/">${t.pricing}</a></div></div>`;
+  out.scrollIntoView({behavior:'smooth'});},true);
+});
