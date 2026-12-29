@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import os, json, shutil, html
 from data_gates import GATES, CHANNELS
+from data_enrich import GATE_EXTRA, LINE_THEMES, CHANNEL_CIRCUIT
 from data_core import TYPES, PROFILES, AUTHORITIES, CENTERS
 BASE="https://humandesignchart.online"
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"site")
@@ -13,11 +14,11 @@ CENTER_NAME={k:v['name'] for k,v in CENTERS.items()}
 def esc(s): return html.escape(str(s))
 def slug_profile(p): return p.replace('/','-')
 pages=[]  # (path,title,desc,body,extra_head)
-def add(path,title,desc,body,faq=None):
-    pages.append((path,title,desc,body,faq or []))
+def add(path,title,desc,body,faq=None,lang="en",alternates=None):
+    pages.append((path,title,desc,body,faq or [],lang,alternates or []))
 NAV=[("Chart","/"),("Relationships","/relationships/"),("Types","/types/"),("Profiles","/profiles/"),("Authority","/authorities/"),
-("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Pricing","/pricing/")]
-def render(path,title,desc,body,faq):
+("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Matrix of Destiny","/matrix-of-destiny-calculator/"),("Pricing","/pricing/")]
+def render(path,title,desc,body,faq,lang="en",alternates=None):
     canonical=BASE+path
     faq_html=""
     schema={"@context":"https://schema.org","@type":"WebPage","name":title,"description":desc,"url":canonical}
@@ -28,22 +29,23 @@ def render(path,title,desc,body,faq):
           {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,
            "acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]}
     nav="".join(f'<a href="{u}">{n}</a>' for n,u in NAV)
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+    alt_html="".join(f'<link rel="alternate" hreflang="{hl}" href="{BASE}{u}">' for hl,u in (alternates or []))
+    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{canonical}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="{canonical}">{alt_html}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
 <script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');
 (function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","{CLARITY}");</script>
 <script type="application/ld+json">{json.dumps(schema)}</script>
-<link rel="stylesheet" href="/style.css?v=20261225c"></head><body>
+<link rel="stylesheet" href="/style.css?v=20261225d"></head><body>
 <header><a class="brand" href="/">Human Design Chart</a><nav>{nav}<span id="auth-slot"></span></nav></header>
 <main>{body}{faq_html}</main>
 <footer><div class="cols">
-<div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a></div>
-<div><b>Learn</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a></div>
+<div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a><a href="/matrix-of-destiny-calculator/">Matrix of Destiny calculator</a><a href="/matrix-of-destiny-chart/">Matrix chart explained</a><a href="/matrix-destiny-compatibility/">Matrix compatibility</a><a href="/destiny-matrix-reading/">Destiny Matrix reading</a><a href="/es/matriz-del-destino/">Matriz del Destino (ES)</a><a href="/pt/matriz-do-destino/">Matriz do Destino (PT)</a></div>
+<div><b>Learn</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a><a href="/how-to-read-human-design-chart/">How to read a chart</a><a href="/human-design-chart-explained/">Chart explained</a><a href="/human-design-type-test/">Type test</a><a href="/human-design-energy-types/">Energy types</a><a href="/celebrity-human-design-chart/">Celebrity charts</a><a href="/human-design-compatibility-chart/">Compatibility chart</a></div>
 <div><b>Library</b><a href="/gates/">64 Gates</a><a href="/channels/">36 Channels</a><a href="/library/">Library</a><a href="/blog/">Blog</a></div>
 <div><b>Site</b><a href="/pricing/">Pricing</a><a href="/account/">Account</a><a href="/refund/">Refund Policy</a><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></div>
 </div><p>Contact: <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a></p>
@@ -87,7 +89,7 @@ add("/","Free Human Design Chart Calculator — No Email, Instant Bodygraph",
 <p class="rel-note">Free preview shows your electromagnetic, compromise and dominance channels — no email, no account. Full report $9.90 each · Pro includes unlimited reports.</p></section>
 <section class="card"><h2>What you get, free</h2><p>Your <a href="/types/">type</a> and strategy, <a href="/authorities/">inner authority</a>, <a href="/profiles/">profile</a>, definition, all nine <a href="/centers/">centers</a> (defined or open), every defined <a href="/channels/">channel</a>, and your 26 personality and design <a href="/gates/">gate</a> activations. Most calculators hide half of this behind an email form; here the whole chart is the free product, and paid plans only add interpretation.</p></section>
 <section><h2>The five Human Design types</h2><div class="grid">{type_cards}</div></section>
-<section class="card"><h2>New to Human Design?</h2><p>Start with <a href="/what-is-human-design/">what Human Design is</a>, then read <a href="/chart-reading/">how to read your chart</a> in the right order: type first, authority second, profile third, details last. Comparing two charts? Use the free <a href="/compatibility/">compatibility tool</a>.</p></section>""",
+<section class="card"><h2>New to Human Design?</h2><p>Start with <a href="/what-is-human-design/">what Human Design is</a>, then read <a href="/how-to-read-human-design-chart/">how to read your chart</a> in the right order: type first, authority second, profile third, details last. Comparing two charts? Use the free <a href="/compatibility/">compatibility tool</a>.</p></section>""",
  [("Is this Human Design chart really free?","Yes. The full chart — type, authority, profile, centers, channels and gates — is free with no email or account. Paid plans add written interpretation, saved charts and transit tracking."),
   ("Do I need my exact birth time?","Exact time matters most near gate boundaries. If you do not know it, tick the box and we use noon; your type is usually stable across a day, but profile lines and some gates can shift."),
   ("Is my birth data stored?","No. The calculation runs entirely in your browser; nothing is sent to a server.")])
@@ -122,7 +124,7 @@ add("/chart-reading/","Human Design Chart Reading: How to Read Your Bodygraph",
 # TYPES
 add("/types/","Human Design Types: Generator, Projector, Manifestor & More",
  "The five Human Design types explained — Generator, Manifesting Generator, Manifestor, Projector and Reflector — with strategy, signature and share of population.",
- "<h1>Human Design Types</h1><p class='lede'>Your type is set by which centers are defined. It gives you a strategy: the way you are designed to engage with life.</p><div class='grid'>"+type_cards+"</div><p><a class='cta' href='/'>Find your type — free chart</a></p>",
+ "<h1>Human Design Types</h1><p class='lede'>Your type is set by which centers are defined. It gives you a strategy: the way you are designed to engage with life.</p><div class='grid'>"+type_cards+"</div><p><a class='cta' href='/human-design-type-test/'>Take the free type test</a> · <a href='/human-design-energy-types/'>Energy types explained</a></p>",
  [("What are the 5 Human Design types?","Generator, Manifesting Generator, Manifestor, Projector and Reflector."),
   ("Which Human Design type is rarest?","The Reflector, about 1% of people, with all nine centers open.")])
 for k,v in TYPES.items():
@@ -190,21 +192,42 @@ add("/gates/","Human Design Gates: All 64 Gates Explained",
 chan_of={}
 for (a,b),v in CHANNELS.items():
     chan_of.setdefault(a,[]).append((b,v)); chan_of.setdefault(b,[]).append((a,v))
+MOTORS={'heart','solar-plexus','sacral','root'}
 for g in range(1,65):
-    v=GATES[g]; c=GATE_CENTER[g]
-    chans="".join(f'<li><a href="/channels/{min(g,o)}-{max(g,o)}/">Channel {min(g,o)}–{max(g,o)} {esc(cv["name"])}</a> with Gate {o} {esc(GATES[o]["name"])} ({esc(CENTER_NAME[GATE_CENTER[o]])})</li>' for o,cv in chan_of.get(g,[]))
-    add(f"/gates/{g}/",f"Gate {g} {v['name']} in Human Design — Meaning, Gift & Shadow",
-     f"Gate {g} ({v['name']}) in the {CENTER_NAME[c]} center: meaning, gift, shadow, its channel and the question it asks.",
+    v=GATES[g]; c=GATE_CENTER[g]; everyday,blocked,practice=GATE_EXTRA[g]
+    chans="".join(f'<li><a href="/channels/{min(g,o)}-{max(g,o)}/">Channel {min(g,o)}–{max(g,o)} {esc(cv["name"])}</a> with Gate {o} {esc(GATES[o]["name"])} ({esc(CENTER_NAME[GATE_CENTER[o]])}) — {esc(cv["theme"])}</li>' for o,cv in chan_of.get(g,[]))
+    partners=[o for o,_ in chan_of.get(g,[])]
+    partner_txt=", ".join(f"Gate {o} {GATES[o]['name']}" for o in partners)
+    lines="".join(f"<li><b>Line {i} ({name})</b> — {style}: with Gate {g} this line {how}, so the gift of {esc(v['gift'].lower())} shows up through that style rather than as a generic trait.</li>" for i,(name,style,how) in enumerate(LINE_THEMES,1))
+    same_center=" ".join(f'<a href="/gates/{o}/">Gate {o} {esc(GATES[o]["name"])}</a>' for o in CENTER_GATES[c] if o!=g)
+    prev_g, next_g = (64 if g==1 else g-1), (1 if g==64 else g+1)
+    motor_note=(" Because the "+CENTER_NAME[c]+" is a motor center, this gate carries drive and energy, not just awareness — it pushes toward action and can fuel manifestation when it connects to the Throat.") if c in MOTORS else ""
+    add(f"/gates/{g}/",f"Gate {g} {v['name']} in Human Design — Meaning, Lines, Gift & Shadow",
+     f"Gate {g} ({v['name']}) in the {CENTER_NAME[c]}: meaning, all six lines, gift, shadow, its channel with {partner_txt}, and how it behaves hanging vs defined.",
      f"""<h1>Gate {g}: {esc(v['name'])}</h1><p class="lede">{esc(v['theme'])}</p>
 <div class="facts"><div><b>Center</b><a href="/centers/{c}/">{esc(CENTER_NAME[c])}</a></div>
-<div><b>Gift</b>{esc(v['gift'])}</div><div><b>Shadow</b>{esc(v['shadow'])}</div></div>
+<div><b>Gift</b>{esc(v['gift'])}</div><div><b>Shadow</b>{esc(v['shadow'])}</div>
+<div><b>Channel partner</b>{esc(partner_txt)}</div></div>
+<section class="card"><h2>Gate {g} in everyday life</h2><p>{esc(everyday)}</p>
+<h2>When Gate {g} is blocked or conditioned</h2><p>{esc(blocked)} The shadow side of this gate is {esc(v['shadow'].lower())} — it usually appears when you try to force the theme instead of letting your strategy and authority set the timing.</p>
+<p><b>A small practice:</b> {esc(practice)}</p>
+<p><b>The question Gate {g} asks:</b> {esc(v['question'])}</p></section>
+<section class="card"><h2>Gate {g} in the {esc(CENTER_NAME[c])} center</h2>
+<p>Gate {g} sits in the <a href="/centers/{c}/">{esc(CENTER_NAME[c])}</a>, the center of {esc(CENTERS[c]['theme'].lower())}. That placement colours everything above: {esc(v['name'].lower())} here is not a free-floating trait but one specific way the {esc(CENTER_NAME[c])} does its job.{motor_note}</p>
+<p>{esc(CENTERS[c]['defined'])}</p>
+<p>When the {esc(CENTER_NAME[c])} is open in your chart but Gate {g} is activated, the theme is still consistently yours — a hanging gate in an open center is one of the most recognisable features of a chart — while the rest of the center stays variable and amplifies other people. {esc(CENTERS[c]['undefined'])}</p>
+<p>Other gates in this center: <span class="links">{same_center}</span></p></section>
+<section class="card"><h2>The six lines of Gate {g}</h2>
+<p>Every gate is divided into six lines, and the line of your activation changes how {esc(v['name'].lower())} operates. Your Sun gates set your <a href="/profiles/">profile</a>, but any planet can activate Gate {g} in any line:</p>
+<ul>{lines}</ul></section>
 <section class="card"><h2>Reading Gate {g} in your chart</h2>
-<p>If Gate {g} is activated but its channel partner is not, it works as a hanging gate: a consistent theme that looks for the other half in other people and transits. If the full channel is defined, the theme becomes a reliable part of how you operate. Personality activations (black) are conscious; design activations (red) run underneath and are often more obvious to others than to you.</p>
-<p><b>The question Gate {g} asks:</b> {esc(v['question'])}</p>
+<p>If Gate {g} is activated but {esc(partner_txt)} is not, it works as a hanging gate: a consistent theme that looks for the other half in other people and transits, which is why this exact theme so often sparks in relationships. If the full channel is defined, the theme becomes a reliable part of how you operate and both centers are coloured in. Personality activations (black) are conscious; design activations (red) run underneath and are often more obvious to others than to you. Read gates last, after <a href="/types/">type</a> and <a href="/authorities/">authority</a> — a gate describes a theme, not a decision process.</p>
 <h2>Channel</h2><ul>{chans}</ul></section>
-<p><a class="cta" href="/">See if Gate {g} is in your chart — free</a> · <a href="/gates/">All 64 gates</a></p>""",
-     [(f"What does Gate {g} mean in Human Design?",v['theme']),
-      (f"Which center is Gate {g} in?",f"Gate {g} sits in the {CENTER_NAME[c]} center.")])
+<p><a class="cta" href="/">See if Gate {g} is in your chart — free</a> · <a href="/gates/">All 64 gates</a> · <a href="/gates/{prev_g}/">← Gate {prev_g} {esc(GATES[prev_g]['name'])}</a> · <a href="/gates/{next_g}/">Gate {next_g} {esc(GATES[next_g]['name'])} →</a></p>""",
+     [(f"What does Gate {g} mean in Human Design?",v['theme']+" "+everyday),
+      (f"Which center is Gate {g} in?",f"Gate {g} sits in the {CENTER_NAME[c]} center, the center of {CENTERS[c]['theme'].lower()}. Its channel partner is {partner_txt}."),
+      (f"What is the gift and shadow of Gate {g}?",f"Gift: {v['gift']}. Shadow: {v['shadow']}."),
+      (f"What if I have Gate {g} but not its channel partner?",f"Then Gate {g} is a hanging gate: the theme of {v['name'].lower()} is consistent in you and looks for {partner_txt} in other people and transits to complete the channel.")])
 # CHANNELS
 chan_cards="".join(f'<a class="tile" href="/channels/{a}-{b}/"><b>{a}–{b} {esc(v["name"])}</b><span>{esc(CENTER_NAME[GATE_CENTER[a]])} → {esc(CENTER_NAME[GATE_CENTER[b]])}</span></a>' for (a,b),v in sorted(CHANNELS.items()))
 add("/channels/","Human Design Channels: All 36 Channels Explained",
@@ -213,19 +236,43 @@ add("/channels/","Human Design Channels: All 36 Channels Explained",
  [("How many channels are in Human Design?","36 channels connect the 64 gates across the nine centers."),
   ("What does a defined channel mean?","Both gates are activated, so the two centers it connects are defined and the theme is consistent in you.")])
 for (a,b),v in sorted(CHANNELS.items()):
-    add(f"/channels/{a}-{b}/",f"Channel {a}–{b} {v['name']} in Human Design",
-     f"The {a}–{b} channel ({v['name']}) connecting {CENTER_NAME[GATE_CENTER[a]]} and {CENTER_NAME[GATE_CENTER[b]]}: meaning and how it shows up.",
+    ca,cb=GATE_CENTER[a],GATE_CENTER[b]
+    circuit,circuit_for=CHANNEL_CIRCUIT[(a,b)]
+    ea,eb=GATE_EXTRA[a],GATE_EXTRA[b]
+    throat_note=""
+    if "throat" in (ca,cb):
+        other=cb if ca=="throat" else ca
+        if other in MOTORS:
+            throat_note=f"<p>This channel connects a motor center ({esc(CENTER_NAME[other])}) directly to the Throat, so it is a manifestation channel: energy reaches expression without waiting for another link. In a chart where this is the defining motor-to-throat connection, it contributes to Manifestor or Manifesting Generator mechanics, depending on whether the Sacral is defined.</p>"
+        else:
+            throat_note=f"<p>This channel gives the {esc(CENTER_NAME[other])} a voice through the Throat: what is processed there can be expressed consistently, in the style of the two gates, rather than only when someone else defines the Throat.</p>"
+    sacral_note="<p>Because one end is the Sacral center, a defined "+f"{a}–{b}"+f" channel means Sacral definition — Generator or Manifesting Generator mechanics, with the strategy to respond before committing energy.</p>" if "sacral" in (ca,cb) else ""
+    add(f"/channels/{a}-{b}/",f"Channel {a}–{b} {v['name']} in Human Design — Meaning & Circuit",
+     f"The {a}–{b} channel ({v['name']}, {circuit} circuit) connecting {CENTER_NAME[ca]} and {CENTER_NAME[cb]}: meaning, both gates, defined vs electromagnetic, and how it shows up daily.",
      f"""<h1>Channel {a}–{b}: {esc(v['name'])}</h1><p class="lede">{esc(v['theme'])}</p>
-<section class="card"><h2>The two gates</h2><ul>
-<li><a href="/gates/{a}/">Gate {a} {esc(GATES[a]['name'])}</a> — {esc(CENTER_NAME[GATE_CENTER[a]])} center. {esc(GATES[a]['theme'])}</li>
-<li><a href="/gates/{b}/">Gate {b} {esc(GATES[b]['name'])}</a> — {esc(CENTER_NAME[GATE_CENTER[b]])} center. {esc(GATES[b]['theme'])}</li></ul>
-<p>When this channel is defined, both the {esc(CENTER_NAME[GATE_CENTER[a]])} and {esc(CENTER_NAME[GATE_CENTER[b]])} centers are colored in, and this theme operates consistently rather than depending on who is around you.</p></section>
-<p><a class="cta" href="/">See your channels — free</a> · <a href="/channels/">All 36 channels</a></p>""",
-     [(f"What is the {a}–{b} channel in Human Design?",v['theme'])])
+<div class="facts"><div><b>Connects</b><a href="/centers/{ca}/">{esc(CENTER_NAME[ca])}</a> → <a href="/centers/{cb}/">{esc(CENTER_NAME[cb])}</a></div>
+<div><b>Circuit</b>{esc(circuit)}</div><div><b>Gates</b>{a} {esc(GATES[a]['name'])} · {b} {esc(GATES[b]['name'])}</div></div>
+<section class="card"><h2>How the two gates work together</h2><ul>
+<li><a href="/gates/{a}/">Gate {a} {esc(GATES[a]['name'])}</a> — {esc(CENTER_NAME[ca])} center. {esc(GATES[a]['theme'])} Its gift is {esc(GATES[a]['gift'].lower())}; its shadow is {esc(GATES[a]['shadow'].lower())}.</li>
+<li><a href="/gates/{b}/">Gate {b} {esc(GATES[b]['name'])}</a> — {esc(CENTER_NAME[cb])} center. {esc(GATES[b]['theme'])} Its gift is {esc(GATES[b]['gift'].lower())}; its shadow is {esc(GATES[b]['shadow'].lower())}.</li></ul>
+<p>Neither gate alone does what the channel does. Gate {a} brings {esc(GATES[a]['gift'].lower())} from the {esc(CENTER_NAME[ca])}; Gate {b} answers with {esc(GATES[b]['gift'].lower())} from the {esc(CENTER_NAME[cb])}. Wired together, the theme of {esc(v['name'].lower())} runs as one consistent circuit instead of two separate hungers looking for completion.</p>
+{throat_note}{sacral_note}</section>
+<section class="card"><h2>Channel {a}–{b} in everyday life</h2>
+<p>With this channel defined you may recognise both ends in yourself: {esc(ea[0])} And at the other end: {esc(eb[0])}</p>
+<p>The friction version is just as specific. At the Gate {a} end: {esc(ea[1])} At the Gate {b} end: {esc(eb[1])} Noticing which end is misfiring is usually more useful than judging the whole channel.</p>
+<p><b>Two small practices:</b> {esc(ea[2])} {esc(eb[2])}</p></section>
+<section class="card"><h2>Circuit context: {esc(circuit)}</h2>
+<p>Channel {a}–{b} belongs to the {esc(circuit)} circuit, the family of channels concerned with {esc(circuit_for)}. Circuit context explains the flavour of the channel: the same two centers connected by a different circuit would feel different in a room, in work and in relationships. When this channel is defined, both the {esc(CENTER_NAME[ca])} and {esc(CENTER_NAME[cb])} centers are coloured in, and this theme operates consistently rather than depending on who is around you. Defined centers in turn help set your <a href="/types/">type</a> and <a href="/authorities/">inner authority</a>, which is why channels are read after those foundations, not before.</p></section>
+<section class="card"><h2>Defined, hanging, or electromagnetic?</h2>
+<p><b>Defined in your chart:</b> both gates are activated (by any planets, personality or design), so {esc(v['name'].lower())} is a reliable part of your operating system. <b>One gate only:</b> you carry a hanging gate — Gate {a} without Gate {b}, or the reverse — and the theme looks for completion in other people. <b>Electromagnetic in a relationship:</b> you hold one gate and the other person holds the partner gate, so channel {a}–{b} switches on only when you are together; that is one of the strongest attraction-and-friction signatures in a <a href="/compatibility/">compatibility chart</a>. <b>Compromise:</b> one person has the full channel and the other only one gate, so the second person bends around a theme that is fixed in the first.</p></section>
+<p><a class="cta" href="/">See your channels — free</a> · <a href="/channels/">All 36 channels</a> · <a href="/gates/{a}/">Gate {a}</a> · <a href="/gates/{b}/">Gate {b}</a></p>""",
+     [(f"What is the {a}–{b} channel in Human Design?",v['theme']),
+      (f"Which centers does channel {a}–{b} connect?",f"It connects the {CENTER_NAME[ca]} center (Gate {a} {GATES[a]['name']}) and the {CENTER_NAME[cb]} center (Gate {b} {GATES[b]['name']}), in the {circuit} circuit."),
+      (f"What if I only have one gate of the {a}–{b} channel?",f"Then that gate is a hanging gate: its theme is consistent in you and looks for the partner gate in other people and transits. In a relationship where each person holds one gate, {a}–{b} becomes an electromagnetic channel.")])
 # COMPATIBILITY
 add("/compatibility/","Human Design Compatibility Calculator — Free, No Email",
  "Free Human Design compatibility: compare two charts, see electromagnetic channels, dominance and compromise themes. No email, calculated in your browser.",
- """<h1>Human Design Compatibility</h1><p class="lede">Enter two birth dates to see how your charts connect: electromagnetic channels (each holds one gate), dominance (one defines what the other lacks) and shared themes.</p>
+ f"""<h1>Human Design Compatibility</h1><p class="lede">Enter two birth dates to see how your charts connect: electromagnetic channels (each holds one gate), dominance (one defines what the other lacks) and shared themes.</p>
 <form id="compat-form" class="tool">
 <fieldset><legend>Person A</legend><label>Birth date <input type="date" id="adate" required></label>
 <label>Birth time <input type="time" id="atime" value="12:00"></label>
@@ -316,35 +363,35 @@ for path,tag,title,desc,a_label,b_label,cta,intro,items in REL_PAGES:
 # PRICING
 add("/pricing/","Pricing — Free Chart, $9.90 Reports, Pro $6.99/mo or $49/yr",
  "Free full Human Design chart and previews. One full report $9.90 one-time; Pro $6.99/month or $49/year best value for unlimited full reports. Google sign-in, cancel anytime.",
- """<h1>Pricing</h1><p class="lede">The chart and previews are free, complete, and stay free. You only pay for written interpretation — and there are exactly two ways to buy it, so there is no contradiction:</p>
+ f"""<h1>Pricing</h1><p class="lede">The chart and previews are free, complete, and stay free. You only pay for written interpretation — and there are exactly two ways to buy it, so there is no contradiction:</p>
 <section class="card"><h2>One report, or unlimited?</h2>
 <p><b>Single report — $9.90 one-time.</b> Unlocks one full report (parent–child, couple, business partner, or your personal report) on your account. No subscription, no auto-renewal, nothing to cancel.</p>
 <p><b>Pro — $6.99/month or $49/year.</b> Unlimited full reports (all relationship reports + personal report) while your plan is active. From your second report onward, Pro Monthly already costs less than buying singles — that is the point of the subscription. Yearly is $4.08/month billed once a year, our best value.</p>
 <p>Sign in with Google first so reports and plans attach to your account. <span data-pay-note></span></p></section>
 <div class="pricing">
-<div class="plan"><h2>Free</h2><p class="price">$0</p><ul><li>Full bodygraph: type, strategy, authority, profile</li><li>All centers, channels and 26 gate activations</li><li>Free relationship previews + compatibility comparison</li><li>No email, no account</li></ul><a class="cta" href="/">Get my free chart</a></div>
-<div class="plan"><h2>Pro Monthly</h2><p class="price">$6.99<span>/month</span></p><ul><li>Everything in Free</li><li><b>Unlimited full reports</b>: parent–child, couple, business partner</li><li>Full personal report: work, relationships, decisions</li><li>Daily transit gate with plain-English note</li><li>Auto-renews monthly; cancel anytime by email 24h before renewal</li></ul><button data-buy="monthly">Start Pro Monthly — $6.99/mo</button></div>
-<div class="plan best"><p class="badge">Best value</p><h2>Pro Yearly</h2><p class="price">$49<span>/year</span></p><ul><li>Everything in Pro Monthly</li><li>Unlimited full reports all year ($4.08/month)</li><li>Annual transit overview</li><li>Priority support at hello@humandesignchart.online</li><li>Auto-renews yearly; cancel anytime by email 24h before renewal</li></ul><button data-buy="yearly">Start Pro Yearly — $49/yr</button></div>
+<div class="plan"><h2>Free</h2><p class="price">$0</p><ul><li>Full bodygraph: type, strategy, authority, profile</li><li>All centers, channels and 26 gate activations</li><li>Free relationship previews + compatibility comparison</li><li>No email, no account</li></ul><a class="cta cta-free" href="/">Get my free chart</a></div>
+<div class="plan"><h2>Pro Monthly</h2><p class="price">$6.99<span>/month</span></p><ul><li>Everything in Free</li><li><b>Unlimited full reports</b>: parent–child, couple, business partner</li><li>Full personal report: work, relationships, decisions</li><li>Daily transit gate with plain-English note</li><li>Auto-renews monthly; cancel anytime from your account page</li></ul><button data-buy="monthly">Start Pro Monthly — $6.99/mo</button></div>
+<div class="plan best"><p class="badge">Best value</p><h2>Pro Yearly</h2><p class="price">$49<span>/year</span></p><ul><li>Everything in Pro Monthly</li><li>Unlimited full reports all year ($4.08/month)</li><li>Annual transit overview</li><li>Priority support at hello@humandesignchart.online</li><li>Auto-renews yearly; cancel anytime from your account page</li></ul><button data-buy="yearly">Start Pro Yearly — $49/yr</button></div>
 </div>
 <section class="rel-section"><h2>Or buy a single report — $9.90 each</h2>
 <p class="lede">One-time, per report, no auto-renewal. Free preview on every report page. Buying two or more? Pro Monthly is cheaper.</p>
 {REL_CARDS}</section>
-<section class="card"><h2>Refunds &amp; cancellation</h2><p>Single reports: refundable within 14 days if the full report has not been opened. Subscriptions auto-renew until cancelled; cancel by email to <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> (subject: Cancel Pro) at least 24 hours before renewal and you keep access until the period ends. First subscription purchase refundable within 14 days if unused. Full policy: <a href="/refund/">refund policy</a> · <a href="/terms/">terms</a>.</p></section>""",
+<section class="card"><h2>Refunds &amp; cancellation</h2><p>Single reports: refundable within 14 days if the full report has not been opened. Subscriptions auto-renew until cancelled; cancel anytime from your <a href="/account/">account page</a> (or by email to hello@humandesignchart.online, subject: Cancel Pro, at least 24 hours before renewal) and you keep access until the period ends. First subscription purchase refundable within 14 days if unused. Full policy: <a href="/refund/">refund policy</a> · <a href="/terms/">terms</a>.</p></section>""",
  [("Why is one report $9.90 but a month only $6.99?","They are two different products. $9.90 buys one report forever with no subscription. $6.99/month is a subscription: unlimited reports while active, auto-renewing until you cancel. If you want just one report and no subscription, buy the single; if you will read two or more, Pro is cheaper."),
   ("Do I need an account?","Not for the free chart or previews. Paid reports and Pro attach to a Google sign-in so you can reopen them anytime."),
-  ("How do I cancel?","Email hello@humandesignchart.online with subject Cancel Pro at least 24 hours before renewal. Access continues to the end of the paid period."),
+  ("How do I cancel?","Cancel anytime from your account page — one click, no email needed. Access continues to the end of the paid period and you are not charged again. You can also email hello@humandesignchart.online with subject Cancel Pro at least 24 hours before renewal."),
   ("Is the chart really free?","Yes — the complete chart and relationship previews are free with no email. Paid options add written interpretation only.")])
 # ACCOUNT + REFUND (noindex handled by exclusion from sitemap below)
 add("/account/","Your Account — Human Design Chart",
  "Your Human Design Chart account: plan, expiry, unlocked reports.",
  """<h1>Your Account</h1><section class="card" id="account-box"><p>Loading your account…</p></section>
 <section class="card"><h2>Plans &amp; reports</h2><p>Single full report $9.90 one-time · Pro Monthly $6.99/month · Pro Yearly $49/year (best value). <a href="/pricing/">Compare on the pricing page</a>.</p>
-<p class="fine">Cancel Pro anytime: email <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> subject Cancel Pro, at least 24 hours before renewal.</p></section>""")
+<p class="fine">Cancel Pro anytime from this account page once signed in — access continues to the end of the paid period. Or email <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> subject Cancel Pro, at least 24 hours before renewal.</p></section>""")
 add("/refund/","Refund Policy — Human Design Chart",
- "Refund policy: 14-day unused refunds for single reports and first subscription purchase; cancellation by email.",
+ "Refund policy: 14-day unused refunds for single reports and first subscription purchase; cancel anytime from your account page.",
  """<h1>Refund Policy</h1><section class="card">
 <p><b>Single report ($9.90 one-time):</b> refundable within 14 days of purchase if the full report has not been opened on your account.</p>
-<p><b>Pro subscription ($6.99/month or $49/year):</b> first purchase refundable within 14 days if no full report has been opened. Subscriptions auto-renew until cancelled; cancel by email to hello@humandesignchart.online (subject: Cancel Pro) at least 24 hours before renewal — access continues until the end of the paid period, and renewal charges after a timely cancellation are refunded.</p>
+<p><b>Pro subscription ($6.99/month or $49/year):</b> first purchase refundable within 14 days if no full report has been opened. Subscriptions auto-renew until cancelled; cancel anytime from your account page, or by email to hello@humandesignchart.online (subject: Cancel Pro) at least 24 hours before renewal — access continues until the end of the paid period, and renewal charges after a timely cancellation are refunded.</p>
 <p>To request a refund, email <a href="mailto:hello@humandesignchart.online">hello@humandesignchart.online</a> from your account email with your order id. Approved refunds return to the original payment method via Waffo.</p></section>""")
 # STATIC / LEGACY
 add("/transits/","Human Design Transits Today — Current Gate",
@@ -400,10 +447,101 @@ add("/privacy/","Privacy Policy — Human Design Chart",
 <p><b>Children.</b> The service is for adults; we do not knowingly collect data from children under 16.</p>
 <p><b>Changes.</b> Material changes will be posted on this page with a new effective date. Questions: hello@humandesignchart.online. See also our <a href="/terms/">Terms of Service</a> and <a href="/refund/">Refund Policy</a>.</p></section>""")
 add("/terms/","Terms of Use — Human Design Chart",
- "Terms of use: entertainment and self-reflection only; $9.90 single reports, Pro $6.99/month or $49/year auto-renewing, cancel by email.",
+ "Terms of use: entertainment and self-reflection only; $9.90 single reports, Pro $6.99/month or $49/year auto-renewing, cancel anytime from your account page.",
  """<h1>Terms of Use</h1><section class="card"><p>This site provides Human Design charts and educational content for self-reflection and entertainment. Human Design is not a science; nothing here is medical, psychological, legal or financial advice, and no outcome is promised.</p>
 <p>Charts are calculated from the birth data you enter; accuracy depends on that data, especially birth time and timezone. You may use your own chart results freely; please do not scrape the site or misrepresent its content as your own.</p>
-<p><b>Paid options.</b> A single full report costs $9.90 one-time with no auto-renewal. Pro costs $6.99/month or $49/year, includes unlimited full reports while active, and auto-renews until cancelled. Cancel by email to hello@humandesignchart.online (subject: Cancel Pro) at least 24 hours before renewal; access continues to the end of the paid period. Refunds follow our <a href="/refund/">refund policy</a> (14 days if unused). We may suspend or terminate access without refund for abuse, fraud or unlawful use, and may report unlawful activity to the relevant authorities.</p></section>""")
+<p><b>Paid options.</b> A single full report costs $9.90 one-time with no auto-renewal. Pro costs $6.99/month or $49/year, includes unlimited full reports while active, and auto-renews until cancelled. Cancel anytime from your account page, or by email to hello@humandesignchart.online (subject: Cancel Pro) at least 24 hours before renewal; access continues to the end of the paid period. Refunds follow our <a href="/refund/">refund policy</a> (14 days if unused). We may suspend or terminate access without refund for abuse, fraud or unlawful use, and may report unlawful activity to the relevant authorities.</p></section>""")
+# LOW-KD INNER PAGES (2026-12-26, Semrush US measured)
+add("/how-to-read-human-design-chart/","How to Read a Human Design Chart — Step by Step",
+ "How to read a Human Design chart step by step: type, strategy, authority, profile, centers, channels and gates, in the order that actually makes sense.",
+ """<h1>How to Read a Human Design Chart</h1><p class="lede">Short answer: read type and strategy first, inner authority second, profile third — and only then centers, channels and gates. Most beginners do it backwards and drown in gate meanings.</p>
+<p><a class="cta" href="/">Generate your free chart first</a> <a href="/human-design-chart-explained/">Or see the chart anatomy explained</a></p>
+<section class="card"><h2>Step 1 — Type and strategy</h2><p>Your <a href="/types/">type</a> (Generator, Manifesting Generator, Manifestor, Projector or Reflector) is set by which centers are defined. It gives you a strategy — to respond, to inform, to wait for recognition, or to wait a lunar cycle. This one piece explains most of the friction people feel at work: a Projector pushing like a Generator burns out; a Generator initiating instead of responding meets resistance. Read your type page fully before anything else.</p></section>
+<section class="card"><h2>Step 2 — Inner authority</h2><p>Your <a href="/authorities/">inner authority</a> is your decision process: emotional clarity over time, a sacral gut response, splenic intuition in the moment, and so on. Strategy tells you how to engage; authority tells you when to commit. If you experiment with only one thing for a month, make it this — notice how often you override it with mental pressure, and what that costs.</p></section>
+<section class="card"><h2>Step 3 — Profile</h2><p>Your <a href="/profiles/">profile</a> is two numbers (for example 3/5 or 1/3) from the lines of your Sun activations. It describes how you learn — by research, by trial and error, through your network — and the role other people tend to project onto you. Profile explains why the same advice works for one person and fails for another with the same type.</p></section>
+<section class="card"><h2>Step 4 — Centers: defined vs open</h2><p>Colored-in <a href="/centers/">centers</a> are consistent in you. White (open) centers take in and amplify other people, and are where conditioning lives — the open Heart trying to prove itself, the open Head answering questions that are not yours. When you feel unlike yourself around certain people, check which of your open centers they define.</p></section>
+<section class="card"><h2>Step 5 — Channels and gates, last</h2><p><a href="/channels/">Channels</a> connect two centers and define them; <a href="/gates/">gates</a> are the 64 themes at each end. Read these last and lightly: a single gate meaning rarely changes a decision, while type and authority change decisions daily. Personality activations (black) are conscious; design activations (red) run underneath and are often clearer to others than to you.</p>
+<p>Want the interpretation done for you? A full written report is $9.90 one-time, or unlimited with Pro — see <a href="/pricing/">pricing</a>. Our <a href="/chart-reading/">chart reading guide</a> covers what a paid reading includes.</p></section>""",
+ [("What should I look at first in my Human Design chart?","Type and strategy first, then inner authority, then profile. Centers, channels and gates come last — they are detail, not foundation."),
+  ("What do the colors and numbers on the chart mean?","Colored centers are defined (consistent), white centers are open. Numbers are gates (1–64) and lines (1–6); black is personality, red is design. See our chart explained page for the full anatomy."),
+  ("Do I need my exact birth time to read my chart?","Type is usually stable across a day, but profile lines and some gates can shift near boundaries. Exact time gives the most reliable reading.")])
+add("/human-design-chart-explained/","Human Design Chart Explained — Bodygraph Anatomy",
+ "A Human Design chart explained piece by piece: the nine centers, 64 gates, 36 channels, personality vs design, definition and incarnation cross.",
+ """<h1>Human Design Chart Explained</h1><p class="lede">The bodygraph looks complicated, but it is only five building blocks: nine centers, 64 gates, 36 channels, two columns of planets, and the pattern they make together.</p>
+<p><a class="cta" href="/">Generate your free chart</a> <a href="/how-to-read-human-design-chart/">Then read it step by step</a></p>
+<section class="card"><h2>The nine centers</h2><p>The shapes are <a href="/centers/">centers</a>, evolved from the chakra system: Head and Ajna (inspiration and conceptualizing), Throat (expression), G (identity and direction), Heart (willpower), Solar Plexus (emotions), Sacral (life-force energy), Spleen (intuition and health) and Root (pressure and drive). A center colored in is defined — consistent and reliable. A white center is open — you take in and amplify that energy from others.</p></section>
+<section class="card"><h2>Gates and channels</h2><p>The small numbers in each center are <a href="/gates/">gates</a>, one for each hexagram of the I Ching. Each gate covers 5.625 degrees of the zodiac. When both gates at the ends of a line are activated, they form a <a href="/channels/">channel</a> and define both centers. A gate activated without its partner is a hanging gate — a theme that looks for completion in other people, which is why compatibility charts spark where they do.</p></section>
+<section class="card"><h2>Personality (black) and design (red)</h2><p>Every chart is two snapshots overlaid. The personality side is the planetary positions at your birth moment — conscious, who you think you are. The design side is the positions when the Sun stood exactly 88 degrees earlier, roughly three months before birth — unconscious, how your body operates. The columns beside the bodygraph list which planet activated which gate and line on each side.</p></section>
+<section class="card"><h2>Type, authority, profile, definition</h2><p>The pattern of defined centers determines your <a href="/types/">type</a> and strategy, and — in a fixed priority order — your <a href="/authorities/">inner authority</a>. Your <a href="/profiles/">profile</a> comes from the lines of the two Suns. Definition describes whether your defined centers form one connected group or separate islands; split definition often explains feeling like two different people in different company. The incarnation cross, from the four Sun and Earth gates, is read as a life theme — interesting, but the last thing a beginner needs.</p>
+<p>New here? Start with <a href="/what-is-human-design/">what Human Design is</a>, generate your chart free above, then follow the <a href="/how-to-read-human-design-chart/">step-by-step reading order</a>. Written interpretation options are on the <a href="/pricing/">pricing page</a>.</p></section>""",
+ [("What does a defined center mean?","A center colored in by a complete channel. Its energy is consistent in you, and you broadcast it to people whose same center is open."),
+  ("Why are some gates red and some black?","Black activations are personality (birth moment, conscious); red are design (88 degrees of solar arc earlier, unconscious)."),
+  ("What is definition in Human Design?","How your defined centers group together: single, split, triple-split or quadruple-split. It affects how consistently you experience your own energy.")])
+add("/celebrity-human-design-chart/","Celebrity Human Design Charts — How to Look One Up",
+ "How celebrity Human Design charts work: what birth data you need, why birth time matters, and how to generate any public figure's chart free.",
+ """<h1>Celebrity Human Design Charts</h1><p class="lede">You can generate any celebrity's Human Design chart in seconds — if you have their birth date, and ideally their birth time and place. Without a birth time, treat any published type as a guess.</p>
+<p><a class="cta" href="/">Generate a chart free — no email</a></p>
+<section class="card"><h2>What you need</h2><p>A chart is calculated from planetary positions, so the inputs are birth date, birth time and birth place timezone. Birth dates of public figures are usually public. Birth times often are not — they come from birth certificates, biographies or interviews, and many celebrity chart sites quietly assume noon. Noon is fine for a rough look: type is usually stable across a day. But profile lines, some gates and occasionally authority can change within hours, so a noon chart is an estimate, not a fact.</p></section>
+<section class="card"><h2>How to check a celebrity chart yourself</h2><ol>
+<li>Find the birth date and place from a reliable biography source.</li>
+<li>Look for a recorded birth time; if none exists, note that the chart is approximate.</li>
+<li>Enter the data in the <a href="/">free calculator</a> with the correct timezone offset for the birth place (watch daylight saving).</li>
+<li>Compare with your own chart: same <a href="/types/">type</a>? Shared <a href="/channels/">channels</a>? That is usually what people actually want to know.</li></ol></section>
+<section class="card"><h2>Read celebrity charts with care</h2><p>A chart describes mechanics, not character or talent. Two people with identical types live completely different lives; fame comes from work, timing and context, not from a defined Throat. Use celebrity charts the way you would use any example — to learn how type, strategy and authority show up in a public life — not as proof the system works or as a template to copy. And be skeptical of any site that states a celebrity's exact profile or incarnation cross without a birth-time source.</p>
+<p>Curious about your own design instead? <a href="/human-design-type-test/">Take the free type test</a>, or read <a href="/how-to-read-human-design-chart/">how to read the chart</a> once you have it.</p></section>""",
+ [("Can I look up a celebrity's Human Design type?","Yes, with their birth date and place in a free calculator. Without a known birth time the result is approximate — type is usually stable, fine detail may not be."),
+  ("Why do celebrity chart sites disagree?","Different assumed birth times or timezone offsets. Near gate boundaries, a few hours can change lines, gates and sometimes authority."),
+  ("Is it okay to generate someone else's chart?","For public figures using public birth data, it is a common learning exercise. For private people, ask first — a chart is personal information.")])
+COMPAT_FORM="""<form id="compat-form" class="tool">
+<fieldset><legend>Person A</legend><label>Birth date <input type="date" id="adate" required></label>
+<label>Birth time <input type="time" id="atime" value="12:00"></label>
+<label>Timezone offset (hours from UTC) <input type="number" id="atz" value="-5" step="0.5" min="-12" max="14"></label></fieldset>
+<fieldset><legend>Person B</legend><label>Birth date <input type="date" id="bdate2" required></label>
+<label>Birth time <input type="time" id="btime2" value="12:00"></label>
+<label>Timezone offset (hours from UTC) <input type="number" id="btz2" value="-5" step="0.5" min="-12" max="14"></label></fieldset>
+<button type="submit">Compare charts — free</button>
+<p class="fine">Free · no sign-up · no email · calculated locally in your browser.</p></form><div id="compat-result" aria-live="polite"></div>"""
+add("/human-design-compatibility-chart/","Human Design Compatibility Chart — Free Comparison",
+ "Free Human Design compatibility chart: overlay two bodygraphs to see electromagnetic channels, dominance, compromise and shared themes. No email.",
+ f"""<h1>Human Design Compatibility Chart</h1><p class="lede">A compatibility chart overlays two bodygraphs into one composite. Where each of you holds one gate of a channel, a connection switches on that neither of you has alone.</p>
+{COMPAT_FORM}
+<section class="card"><h2>The four connection themes</h2><ul>
+<li><b>Electromagnetic channels</b> — each person holds one gate. Attraction and friction in equal measure; the circuit only exists together.</li>
+<li><b>Compromise channels</b> — one person has the full channel, the other only one gate. The second person bends around a theme that is fixed in the first.</li>
+<li><b>Dominance themes</b> — one person defines a center the other leaves open, so one sets the weather in that area of life.</li>
+<li><b>Companionship / shared channels</b> — both have the same definition; comfortable, familiar, sometimes blind in the same places.</li></ul></section>
+<section class="card"><h2>What compatibility is not</h2><p>There is no best type pairing and no compatibility score worth trusting. A composite chart shows mechanics, not destiny: the useful question is whether each person can still follow their own strategy and <a href="/authorities/">authority</a> inside the relationship. Open centers are where this gets tested — you amplify whatever your partner defines, for better and worse.</p>
+<p>Want the written interpretation? Our <a href="/couple/">couple report</a>, <a href="/parent-child/">parent–child report</a> and <a href="/business-partner/">business partner report</a> each start with a free preview; the full report is $9.90 one-time or unlimited with Pro (<a href="/pricing/">pricing</a>). The plain side-by-side tool also lives on our <a href="/compatibility/">compatibility page</a>.</p></section>""",
+ [("Which Human Design types are most compatible?","There is no best pairing. Compatibility depends more on each person living their strategy and authority than on type combinations."),
+  ("What is a composite chart?","Two bodygraphs overlaid: centers and channels that switch on when the two people are together, including electromagnetic and compromise themes."),
+  ("Do I need both birth times?","Exact times give the most reliable composite. With noon defaults, type-level themes are usually right but gate-level detail can shift.")])
+add("/human-design-type-test/","Human Design Type Test — Find Your Type Free",
+ "Free Human Design type test: enter your birth date, time and place to find whether you are a Generator, Manifesting Generator, Manifestor, Projector or Reflector.",
+ f"""<h1>Human Design Type Test</h1><p class="lede">Your type is not a personality quiz result — it is calculated from your birth data. Enter it below and get your type, strategy, authority and profile instantly, free, no email.</p>
+{FORM}
+<section class="card"><h2>The five types you might get</h2><ul>
+<li><a href="/types/generator/">Generator</a> — sacral energy, strategy to respond. About 37% of people.</li>
+<li><a href="/types/manifesting-generator/">Manifesting Generator</a> — sacral energy wired to the throat, respond then inform. About 33%.</li>
+<li><a href="/types/manifestor/">Manifestor</a> — initiates and informs. About 9%.</li>
+<li><a href="/types/projector/">Projector</a> — guides others, waits for recognition and invitation. About 20%.</li>
+<li><a href="/types/reflector/">Reflector</a> — all centers open, decides over a lunar cycle. About 1%.</li></ul>
+<p>Percentages are the traditional figures quoted in Human Design literature. Wondering how the types differ in energy? See <a href="/human-design-energy-types/">energy types explained</a>, or browse <a href="/types/">all five types</a>.</p></section>
+<section class="card"><h2>Why a calculator, not a quiz?</h2><p>Quiz-style type tests ask how you feel about work and energy, which mostly measures your conditioning — a Projector raised to hustle answers like a Generator. A birth-data chart is fixed and repeatable: same inputs, same type, every time. If your result surprises you, check the birth time and timezone offset first, then read your type page before deciding it is wrong; type describes mechanics, not personality.</p>
+<p>After the test, follow <a href="/how-to-read-human-design-chart/">how to read your chart</a> in order. Written reports are $9.90 one-time or unlimited with Pro — see <a href="/pricing/">pricing</a>.</p></section>""",
+ [("What is my Human Design type?","Enter your birth date, time and place above. Your type is calculated from which centers are defined in your bodygraph — it cannot be determined reliably from a personality quiz."),
+  ("Can my Human Design type change?","No. Type is fixed by birth data. What changes is how conditioned or aligned your behavior is with it."),
+  ("What if I do not know my birth time?","Tick the unknown-time box and we use noon. Type is usually stable across a day, but check both ends of the day if your result sits near a boundary.")])
+add("/human-design-energy-types/","Human Design Energy Types — Sacral vs Non-Sacral",
+ "Human Design energy types explained: Generators and Manifesting Generators have sacral energy; Manifestors, Projectors and Reflectors work differently.",
+ """<h1>Human Design Energy Types</h1><p class="lede">The five types split into two energy groups. Generators and Manifesting Generators have a defined Sacral center — a renewable life-force battery. Manifestors, Projectors and Reflectors do not, and are designed to work in shorter, smarter bursts.</p>
+<p><a class="cta" href="/">Find your energy type — free chart</a></p>
+<section class="card"><h2>Sacral types: Generator and Manifesting Generator</h2><p>About 70% of people have sacral definition. Their energy renews through work they respond to with a genuine yes; used on the wrong work, the same engine produces frustration and burnout. The strategy is to respond — to people, questions and opportunities — rather than initiate from the mind. Manifesting Generators add a motor connection to the Throat, so they move fast and multi-track once the sacral response is clear. Read more: <a href="/types/generator/">Generator</a> · <a href="/types/manifesting-generator/">Manifesting Generator</a>.</p></section>
+<section class="card"><h2>Non-sacral types: Manifestor, Projector, Reflector</h2><p><a href="/types/manifestor/">Manifestors</a> have a motor connected to the Throat without the Sacral: they initiate in bursts, then need rest — they are not built for steady output. <a href="/types/projector/">Projectors</a> have no motor to the Throat at all; their gift is seeing and guiding systems and people, and their energy works best in focused sessions with real recovery between. <a href="/types/reflector/">Reflectors</a>, with every center open, sample the energy around them and need a full lunar cycle for major decisions. For all three, pushing like a Generator is the classic route to exhaustion.</p></section>
+<section class="card"><h2>Why this split matters at work and at home</h2><p>Most workplaces are designed by and for sacral energy: constant availability, output measured in hours. Non-sacral types in those environments often conclude they are lazy or broken; usually they are just misapplied. In relationships, a sacral partner can unintentionally set a pace the other cannot sustain, while open Sacral centers amplify sacral energy and do not know when to stop. Knowing which side of the split each person is on prevents a surprising amount of friction — try the <a href="/human-design-compatibility-chart/">compatibility chart</a> to see it between two people.</p>
+<p>Not sure which group you are in? <a href="/human-design-type-test/">Take the free type test</a> or browse <a href="/types/">all five types</a>.</p></section>""",
+ [("What are the energy types in Human Design?","Generators and Manifesting Generators are sacral (energy) types. Manifestors, Projectors and Reflectors are non-sacral types with different energy mechanics."),
+  ("Which Human Design type has the most energy?","Sacral types have renewable life-force energy when engaged in work they respond to. Non-sacral types work in bursts and need more rest — that is design, not deficiency."),
+  ("Can a Projector have lots of energy?","Yes, especially with defined motors, but it is not sacral energy and does not renew the same way. Sustainable pacing matters more than total hours.")])
 # BLOG (preserve legacy slugs, rewritten)
 BLOG={
 "what-is-human-design":("What Is Human Design?","A beginner-friendly introduction to the bodygraph, type, strategy and authority.","/what-is-human-design/"),
@@ -419,33 +557,35 @@ BLOG={
 "human-design-deconditioning":("Deconditioning in Human Design","Unlearning not-self patterns center by center.","/centers/"),
 "human-design-email-scams":("Why Your Chart Should Not Cost Your Email","Free charts, email walls and how to spot chart-site scams.","/no-email-generator/"),
 }
-blog_cards="".join(f'<a class="tile" href="/blog/{s}/"><b>{esc(t)}</b><span>{esc(d)}</span></a>' for s,(t,d,_) in BLOG.items())
+blog_cards="".join(f'<a class="tile" href="{link}"><b>{esc(t)}</b><span>{esc(d)}</span></a>' for s,(t,d,link) in BLOG.items())
 add("/blog/","Human Design Blog — Guides and Explainers",
  "Human Design guides: types, centers, authority, compatibility and deconditioning.",
  "<h1>Human Design Blog</h1><div class='grid'>"+blog_cards+"</div>")
-for s,(t,d,link) in BLOG.items():
-    add(f"/blog/{s}/",t+" — Human Design Guide",d,
-     f"""<h1>{esc(t)}</h1><p class="lede">{esc(d)}</p>
-<section class="card"><p>This guide has been expanded into our main library, where it is kept up to date with the full reference material.</p>
-<p><a class="cta" href="{link}">Read the full guide</a> · <a href="/">Get your free chart</a></p></section>""")
+# 2026-12-28 template audit: former /blog/<slug>/ pages were 46-59w stubs
+# (~15-20 unique words) pointing at the library pages below. They are merged
+# via 301 in _redirects (see WRITE section) and no longer generated/indexed.
+# MATRIX OF DESTINY cluster (2026-12-29)
+from matrix_pages import build as _build_matrix
+_build_matrix(add)
 # WRITE
 if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
-for path,title,desc,body,faq in pages:
+for path,title,desc,body,faq,lang,alternates in pages:
     dest=os.path.join(OUT,path.strip("/"),"index.html") if path!="/" else os.path.join(OUT,"index.html")
     os.makedirs(os.path.dirname(dest),exist_ok=True)
-    open(dest,"w").write(render(path,title,desc,body,faq))
-for f in ("hd.js","style.css","app.js","account.js","wrangler.toml"):
+    open(dest,"w").write(render(path,title,desc,body,faq,lang,alternates))
+for f in ("hd.js","style.css","app.js","account.js","matrix.js","wrangler.toml"):
     shutil.copy(os.path.join(os.path.dirname(OUT),f),os.path.join(OUT,f))
 shutil.copytree(os.path.join(os.path.dirname(OUT),"functions"),os.path.join(OUT,"functions"))
 urls=[p[0] for p in pages if p[0]!="/account/"]
 sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+\
- "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-25</lastmod></url>\n" for u in urls)+"</urlset>\n"
+ "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{'2026-12-29' if ('matrix' in u or 'matriz' in u) else ('2026-12-28' if u.startswith(('/gates/','/channels/')) and u not in ('/gates/','/channels/') else '2026-12-26')}</lastmod></url>\n" for u in urls)+"</urlset>\n"
 open(os.path.join(OUT,"sitemap.xml"),"w").write(sitemap)
 open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n- {BASE}/relationships/\n- {BASE}/parent-child/\n- {BASE}/couple/\n- {BASE}/business-partner/\n")
+open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n- {BASE}/relationships/\n- {BASE}/parent-child/\n- {BASE}/couple/\n- {BASE}/business-partner/\n- {BASE}/matrix-of-destiny-calculator/\n- {BASE}/es/matriz-del-destino/\n- {BASE}/pt/matriz-do-destino/\n")
 open(os.path.join(OUT,"favicon.svg"),"w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#1b1035"/><path d="M50 12 L88 82 L12 82 Z" fill="none" stroke="#f5c542" stroke-width="6"/><circle cx="50" cy="58" r="10" fill="#f5c542"/></svg>')
-open(os.path.join(OUT,"_redirects"),"w").write("/synastry /compatibility/ 301\n/synastry/ /compatibility/ 301\n")
+blog_redirects="".join(f"/blog/{s} {link} 301\n/blog/{s}/ {link} 301\n" for s,(t,d,link) in BLOG.items())
+open(os.path.join(OUT,"_redirects"),"w").write("/synastry /compatibility/ 301\n/synastry/ /compatibility/ 301\n"+blog_redirects)
 open(os.path.join(OUT,"404.html"),"w").write(render("/404/","Page Not Found — Human Design Chart","Page not found.",
  "<h1>Page not found</h1><p><a class='cta' href='/'>Get your free chart</a></p>",[]))
 print("pages",len(pages))
