@@ -35,6 +35,11 @@ function funnelHTML(c){return `<section class="next-steps"><h2>Your next steps, 
  <form id="save-chart-form"><label>Email <input type="email" id="save-email" required placeholder="you@example.com"></label>
  <label class="check"><input type="checkbox" id="save-optin"> Email me my chart link and occasional Human Design notes</label>
  <button type="submit" class="cta">Save my chart</button><p class="fine" id="save-msg"></p></form></div>
+ <div class="card"><h3>Share your chart</h3><p>Make a share card with your type, profile, strategy and authority — no birth data on it.</p>
+ <p><button type="button" class="cta" id="share-card-btn">Download share card (PNG)</button>
+ <button type="button" class="cta" id="share-copy-btn">Copy share text</button>
+ <button type="button" class="cta" id="share-native-btn">Share…</button></p>
+ <div id="share-out" aria-live="polite"></div></div>
  <p>Free ways to go deeper first: <a href="/chart-reading/">how to read your chart</a> · <a href="/compatibility/">compatibility calculator</a> · <a href="/transits/">today's transit</a> · <a href="/library/">the library</a></p>
  </section>`;}
 document.addEventListener('DOMContentLoaded',()=>{
@@ -207,7 +212,40 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 function chartLink(){const d=document.getElementById('bdate').value,t=document.getElementById('btime').value,z=document.getElementById('btz').value;
  return location.origin+'/?d='+encodeURIComponent(d)+'&t='+encodeURIComponent(t)+'&z='+encodeURIComponent(z);}
-function wireSaveChart(){const cp=document.getElementById('copy-chart-link');
+function shareTextHD(c){return `I'm a ${c.type} ${c.profile} in Human Design — strategy: ${c.strategy}, authority: ${c.authority}. Get your free chart (no email): https://humandesignchart.online/`;}
+function drawShareCardHD(c){const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#2a1245');g.addColorStop(1,'#4a2266');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.strokeStyle='rgba(244,198,222,.55)';x.lineWidth=3;
+ [300,220,140].forEach(r=>{x.beginPath();x.moveTo(540,470-r);x.lineTo(540+r,470);x.lineTo(540,470+r);x.lineTo(540-r,470);x.closePath();x.stroke();});
+ x.fillStyle='#e8c98a';x.beginPath();x.arc(540,470,22,0,Math.PI*2);x.fill();
+ x.textAlign='center';x.fillStyle='#f4c6de';x.font='600 40px Georgia,serif';x.fillText('MY HUMAN DESIGN CHART',540,150);
+ x.fillStyle='#ffffff';x.font='700 96px Georgia,serif';
+ const words=c.type.split(' ');let line='',lines=[];
+ words.forEach(w=>{if((line+' '+w).trim().length>16){lines.push(line.trim());line=w;}else line+=' '+w;});lines.push(line.trim());
+ lines.forEach((l,i)=>x.fillText(l,540,880+i*110));
+ const y=880+lines.length*110;
+ x.font='44px Arial,sans-serif';x.fillStyle='#e8c98a';x.fillText(`Profile ${c.profile} · ${c.authority} authority`,540,y+20);
+ x.font='38px Arial,sans-serif';x.fillStyle='#dcd2eb';x.fillText(`Strategy: ${c.strategy}`,540,y+90);
+ x.font='34px Arial,sans-serif';x.fillText('Free chart · no email · humandesignchart.online',540,1260);
+ return cv;}
+function wireSaveChart(){const c=window.__lastChart;const out=document.getElementById('share-out');
+ const sc=document.getElementById('share-card-btn');
+ if(sc&&c)sc.onclick=()=>{const url=drawShareCardHD(c).toDataURL('image/png');
+  out.innerHTML=`<p><img alt="Share card: ${shareTextHD(c)}" src="${url}" style="max-width:320px;width:100%;border-radius:16px"></p><p><a class="cta" download="my-human-design-chart.png" href="${url}">Download share card (PNG)</a></p>`;};
+ const sct=document.getElementById('share-copy-btn');
+ if(sct&&c)sct.onclick=()=>{const t=shareTextHD(c);
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>{out.innerHTML='<p class="fine">Copied share text.</p>';});
+  else out.innerHTML=`<p class="fine">${t}</p>`;};
+ const sn=document.getElementById('share-native-btn');
+ if(sn&&c)sn.onclick=()=>{const t=shareTextHD(c);
+  const textOnly=()=>{if(navigator.share)navigator.share({title:'My Human Design chart',text:t,url:'https://humandesignchart.online/'}).catch(()=>{});
+   else out.innerHTML='<p class="fine">Sharing is not available in this browser — download the card or copy the text instead.</p>';};
+  const cv=drawShareCardHD(c);
+  if(cv.toBlob&&navigator.canShare){cv.toBlob(b=>{if(!b)return textOnly();
+   const f=new File([b],'my-human-design-chart.png',{type:'image/png'});
+   if(navigator.canShare({files:[f]}))navigator.share({title:'My Human Design chart',text:t,files:[f]}).catch(()=>{});
+   else textOnly();});}else textOnly();};
+ const cp=document.getElementById('copy-chart-link');
  if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(chartLink());cp.textContent='Link copied ✓';};
  const f=document.getElementById('save-chart-form');
  if(f)f.onsubmit=e=>{e.preventDefault();const msg=document.getElementById('save-msg');
