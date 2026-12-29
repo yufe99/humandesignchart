@@ -364,27 +364,46 @@ async function waffoAdminSetup(request, env, url) {
   return json({ ok: true, environment: mode.environment, test_mode: mode.test, created_now: createdNow, setup });
 }
 
+// Guest checkout (Alexander 2026-12-29): clicking pay goes straight to
+// the Waffo checkout — no sign-in wall, no confirmation step. Guests
+// enter their email at checkout; the webhook binds the entitlement to
+// that buyer email, and signing in with the same email afterwards
+// claims it (report unlock / Pro subscription alike). Signed-in buyers
+// keep the prefilled-email path. Test mode stays owner-only.
+const checkoutHits = new Map();
+function checkoutRateLimited(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const now = Date.now();
+  const hits = (checkoutHits.get(ip) || []).filter((t) => now - t < 60000);
+  hits.push(now);
+  checkoutHits.set(ip, hits);
+  return hits.length > 20;
+}
 async function waffoCheckout(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (checkoutRateLimited(request)) return json({ error: "rate_limited" }, 429);
   const session = await readSession(request, env);
-  if (!session) return json({ error: "auth_required", sign_in: `/api/auth/google/start?returnTo=${PRICING_PATH}` }, 401);
   let body = {}; try { body = await request.json(); } catch { /* default */ }
   const alias = { pro: "monthly", "pro-annual": "yearly", annual: "yearly", "one-time": "report" };
   const planKey = alias[body.plan] || body.plan || "monthly";
   if (!PRODUCTS[planKey]) return json({ error: "unknown_plan" }, 400);
   const kind = planKey === "report" ? (REPORT_KINDS.includes(body.kind) ? body.kind : "personal") : null;
   const mode = waffoMode(env);
-  if (mode.test && session.email.toLowerCase() !== WAFFO_OWNER) return json({ error: "test_mode_owner_only", environment: "test" }, 403);
+  if (mode.test && (!session || session.email.toLowerCase() !== WAFFO_OWNER)) return json({ error: "test_mode_owner_only", environment: "test" }, 403);
+  if (!kvBound(env)) return kvNotBound();
   const setup = await waffoReady(env);
   if (!setup) return json({ error: "store_not_ready", environment: mode.environment }, 503);
+  const email = session ? session.email.toLowerCase() : null;
   const orderId = `ord_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
-  const order = { id: orderId, email: session.email.toLowerCase(), plan: planKey, kind,
+  const order = { id: orderId, email, guest: !email, plan: planKey, kind,
     amount: PRODUCTS[planKey].amount, currency: "USD", status: "pending", created_at: new Date().toISOString(),
     environment: mode.environment, test_mode: mode.test, source: mode.test ? "test" : "waffo" };
   await kvPut(env, `waffo:order:${orderId}`, order);
   const sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
-    productId: setup.products[planKey], currency: "USD", buyerEmail: order.email,
-    orderMerchantExternalId: orderId, metadata: { plan: planKey, kind: kind || "", email: order.email, environment: mode.environment },
+    productId: setup.products[planKey], currency: "USD",
+    ...(email ? { buyerEmail: email } : {}),
+    successUrl: email ? WAFFO_SUCCESS_URL : `${WAFFO_SUCCESS_URL}&guest=1`,
+    orderMerchantExternalId: orderId, metadata: { plan: planKey, kind: kind || "", email: email || "", environment: mode.environment },
   });
   const d = unwrap(sess.data);
   const checkoutUrl = d && (d.checkoutUrl || (d.session && d.session.checkoutUrl));
@@ -440,7 +459,10 @@ async function waffoWebhook(request, env) {
   }
   const order = externalId ? await kvJson(env, `waffo:order:${externalId}`).catch(() => null) : null;
   const meta = d.orderMetadata || d.metadata || {};
-  const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
+  // Guest orders have no email until Waffo reports the checkout email;
+  // the entitlement binds to that buyer email (claim by signing in with it).
+  const email = (order?.email || d.buyerEmail || d.customerEmail || d.buyer?.email || d.order?.buyerEmail || meta.email || "").toLowerCase();
+  if (order && email && !order.email) order.email = email;
   const planKey = order?.plan || meta.plan || null;
   if (!email || !PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
   if (hookEnv === "test" && email !== WAFFO_OWNER) return done("ignored_test_non_owner", { environment: "test" });
