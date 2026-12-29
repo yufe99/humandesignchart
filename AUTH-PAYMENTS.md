@@ -105,3 +105,12 @@ Create/copy prod private key → Pages secret `WAFFO_PRIVATE_KEY`
 run `/api/waffo/admin-setup` again (live products + live webhook),
 verify pay/status ready live and checkout pages show $9.90 /
 $6.99 / $49 with no test banner. No real payment unless approved.
+
+## Guest checkout (2026-12-29, Alexander approved)
+Clicking pay goes straight to Waffo checkout, no sign-in wall (all
+three plans). Guests enter email at checkout; webhook binds the
+entitlement to the buyer email; signing in with that same email
+claims report unlock / Pro. Success URL /account/?waffo_success=1&guest=1
+prompts same-email sign-in. Test mode stays owner-only. Verified:
+guest prod checkout sessions created for report $9.90 / monthly $6.99 /
+yearly $49 (not paid), pay/status prod/live/ready.
