@@ -607,6 +607,24 @@ async function payStatus(env) {
   });
 }
 
+
+async function saveChart(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!kvBound(env)) return kvNotBound();
+  let body; try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "invalid_email" }, 400);
+  if (body.optIn !== true) return json({ error: "opt_in_required" }, 400);
+  const link = String(body.link || "").slice(0, 500);
+  if (!link.startsWith("https://humandesignchart.online/")) return json({ error: "invalid_link" }, 400);
+  const key = "saved-chart:" + email;
+  const prev = await kvJson(env, key);
+  const charts = prev && Array.isArray(prev.charts) ? prev.charts : [];
+  charts.unshift({ link, type: String(body.type||"").slice(0,40), profile: String(body.profile||"").slice(0,10), savedAt: new Date().toISOString() });
+  await kvPut(env, key, { email, optIn: true, charts: charts.slice(0, 20) });
+  return json({ ok: true, saved: true });
+}
+
 export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -617,6 +635,7 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/logout" || path === "/auth/logout") return logout(request);
   if (path === "/api/report/access") return reportAccess(request, env, url);
   if (path === "/api/report/generate") return reportGenerate(request, env);
+  if (path === "/api/save-chart") return saveChart(request, env);
   if (path === "/api/pay/status") return payStatus(env);
   if (path === "/api/waffo/admin-setup") return waffoAdminSetup(request, env, url);
   if (path === "/api/waffo/checkout" || path === "/api/pay/checkout") return waffoCheckout(request, env);
