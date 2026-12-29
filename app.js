@@ -29,6 +29,12 @@ function funnelHTML(c){return `<section class="next-steps"><h2>Your next steps, 
  <a class="rel-card" href="/business-partner/"><span class="rel-tag">Business Synergy</span><b>Business partner report</b><span>Role fit, decision rights and money themes between you and a partner or co-founder.</span><em>Free preview · Full report $9.90</em></a>
  </div>
  <div class="funnel-note"><b>Want the full interpretation of your own chart?</b> Your written personal report — work, relationships, decisions, built on your ${c.type} strategy and ${c.authority} authority — is $9.90 as a single report, or unlimited with Pro Monthly ($6.99/mo) and Pro Yearly ($49/yr, best value). <a href="/pricing/">See plans &amp; pricing</a></div>
+ <div class="card"><h3>Inside the full report ($9.90)</h3><ol><li>Your ${c.type} operating system — strategy in daily life</li><li>${c.authority} authority — how to make decisions you trust</li><li>Profile ${c.profile} — your life theme and role</li><li>Defined vs open centers — where you are consistent, where you absorb others</li><li>Work, money and relationships by design</li><li>Do / don't sheet for the next 90 days</li></ol><p class="fine">The free chart above is complete — the report adds interpretation, not missing data.</p></div>
+ <div class="card"><h3>Save your chart</h3><p>Copy your chart link, or leave an email and we will keep it saved for you.</p>
+ <p><button type="button" class="cta" id="copy-chart-link">Copy chart link</button></p>
+ <form id="save-chart-form"><label>Email <input type="email" id="save-email" required placeholder="you@example.com"></label>
+ <label class="check"><input type="checkbox" id="save-optin"> Email me my chart link and occasional Human Design notes</label>
+ <button type="submit" class="cta">Save my chart</button><p class="fine" id="save-msg"></p></form></div>
  <p>Free ways to go deeper first: <a href="/chart-reading/">how to read your chart</a> · <a href="/compatibility/">compatibility calculator</a> · <a href="/transits/">today's transit</a> · <a href="/library/">the library</a></p>
  </section>`;}
 document.addEventListener('DOMContentLoaded',()=>{
@@ -36,7 +42,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(f&&!f.dataset.lang)f.addEventListener('submit',e=>{e.preventDefault();
   const no=document.getElementById('notime')&&document.getElementById('notime').checked;
   const c=parseDT(document.getElementById('bdate').value,no?'12:00':document.getElementById('btime').value,document.getElementById('btz').value);
-  document.getElementById('result').innerHTML=chartHTML(c);
+  window.__lastChart=c;document.getElementById('result').innerHTML=chartHTML(c);wireSaveChart();
   document.getElementById('result').scrollIntoView({behavior:'smooth'});});
  const cf=document.getElementById('compat-form');
  if(cf&&!cf.dataset.lang)cf.addEventListener('submit',e=>{e.preventDefault();
@@ -198,3 +204,19 @@ document.addEventListener('DOMContentLoaded',()=>{
    <div class="funnel-note">${t.fullReport} <a href="/${lang}/pricing/">${t.pricing}</a></div></div>`;
   out.scrollIntoView({behavior:'smooth'});},true);
 });
+
+function chartLink(){const d=document.getElementById('bdate').value,t=document.getElementById('btime').value,z=document.getElementById('btz').value;
+ return location.origin+'/?d='+encodeURIComponent(d)+'&t='+encodeURIComponent(t)+'&z='+encodeURIComponent(z);}
+function wireSaveChart(){const cp=document.getElementById('copy-chart-link');
+ if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(chartLink());cp.textContent='Link copied ✓';};
+ const f=document.getElementById('save-chart-form');
+ if(f)f.onsubmit=e=>{e.preventDefault();const msg=document.getElementById('save-msg');
+  fetch('/api/save-chart',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('save-email').value,optIn:document.getElementById('save-optin').checked,link:chartLink(),type:window.__lastChart&&window.__lastChart.type,profile:window.__lastChart&&window.__lastChart.profile})})
+  .then(r=>r.json()).then(d=>{msg.textContent=d.ok?'Saved — your chart link is kept with your email.':'Please enter a valid email and tick the opt-in box.';})
+  .catch(()=>{msg.textContent='Could not save right now — copy the chart link instead.';});};}
+// auto-load shared chart link ?d=&t=&z=
+document.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search);
+ if(q.get('d')&&document.getElementById('chart-form')&&!document.getElementById('chart-form').dataset.lang){
+  document.getElementById('bdate').value=q.get('d');if(q.get('t'))document.getElementById('btime').value=q.get('t');
+  if(q.get('z'))document.getElementById('btz').value=q.get('z');
+  document.getElementById('chart-form').dispatchEvent(new Event('submit',{cancelable:true}));}});
