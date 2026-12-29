@@ -18,7 +18,7 @@ FAQ_HEADINGS={"es":"Preguntas frecuentes","pt":"Perguntas frequentes","de":"Häu
 def add(path,title,desc,body,faq=None,lang="en",alternates=None):
     pages.append((path,title,desc,body,faq or [],lang,alternates or []))
 NAV=[("Chart","/"),("Relationships","/relationships/"),("Types","/types/"),("Profiles","/profiles/"),("Authority","/authorities/"),
-("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Matrix of Destiny","/matrix-of-destiny-calculator/"),("Pricing","/pricing/")]
+("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Matrix of Destiny","/matrix-of-destiny-calculator/"),("Arcana","/arcana-calculator/"),("Pricing","/pricing/")]
 def render(path,title,desc,body,faq,lang="en",alternates=None):
     canonical=BASE+path
     faq_html=""
@@ -65,7 +65,7 @@ def render(path,title,desc,body,faq,lang="en",alternates=None):
 <header><a class="brand" href="{brand_href}">Human Design Chart</a><nav>{nav}{switcher}<span id="auth-slot"></span></nav></header>
 <main>{body}{faq_html}</main>
 <footer><div class="cols">{footer_cols if footer_cols else """
-<div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a><a href="/matrix-of-destiny-calculator/">Matrix of Destiny calculator</a><a href="/matrix-of-destiny-chart/">Matrix chart explained</a><a href="/matrix-destiny-compatibility/">Matrix compatibility</a><a href="/destiny-matrix-reading/">Destiny Matrix reading</a><a href="/es/matriz-del-destino/">Matriz del Destino (ES)</a><a href="/pt/matriz-do-destino/">Matriz do Destino (PT)</a><a href="/pricing/">Pricing</a></div>
+<div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a><a href="/matrix-of-destiny-calculator/">Matrix of Destiny calculator</a><a href="/matrix-of-destiny-chart/">Matrix chart explained</a><a href="/matrix-destiny-compatibility/">Matrix compatibility</a><a href="/destiny-matrix-reading/">Destiny Matrix reading</a><a href="/arcana-calculator/">Arcana calculator</a><a href="/2027-arcana-calculator/">2027 arcana calculator</a><a href="/what-is-my-arcana/">What is my arcana?</a><a href="/arcana-number-calculator/">Arcana number calculator</a><a href="/es/calculadora-de-arcanos/">Calculadora de arcanos (ES)</a><a href="/pt/calculadora-de-arcanos/">Calculadora de arcanos (PT)</a><a href="/es/matriz-del-destino/">Matriz del Destino (ES)</a><a href="/pt/matriz-do-destino/">Matriz do Destino (PT)</a><a href="/pricing/">Pricing</a></div>
 <div><b>Free guides</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a><a href="/how-to-read-human-design-chart/">How to read a chart</a><a href="/human-design-chart-explained/">Chart explained</a><a href="/human-design-type-test/">Type test</a><a href="/human-design-energy-types/">Energy types</a><a href="/celebrity-human-design-chart/">Celebrity charts</a><a href="/human-design-compatibility-chart/">Compatibility chart</a><a href="/gates/">64 Gates</a><a href="/channels/">36 Channels</a><a href="/library/">Library</a><a href="/blog/">Blog</a></div>
 <div><b>About</b><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/account/">Account</a><a href="/refund/">Refund Policy</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></div>
 """}</div>
@@ -591,6 +591,8 @@ from matrix_pages import build as _build_matrix
 _build_matrix(add)
 from i18n_pages import build as _build_i18n, alternates as _alts
 _build_i18n(add)
+from arcana_pages import build as _build_arcana
+_build_arcana(add)
 _EN_CORE={"/":"home","/pricing/":"pricing","/types/":"types","/compatibility/":"compat","/what-is-human-design/":"guide"}
 pages=[(p,t,d,b,f,l,(_alts(_EN_CORE[p]) if p in _EN_CORE and not a else a)) for p,t,d,b,f,l,a in pages]
 # WRITE
@@ -605,7 +607,7 @@ for f in ("hd.js","style.css","app.js","account.js","matrix.js","wrangler.toml")
 shutil.copytree(os.path.join(os.path.dirname(OUT),"functions"),os.path.join(OUT,"functions"))
 urls=[p[0] for p in pages if p[0]!="/account/"]
 sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+\
- "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{'2026-12-29' if ('matrix' in u or 'matriz' in u or u.startswith(('/es/','/pt/','/de/','/fr/','/it/','/nl/','/pl/'))) else ('2026-12-28' if u.startswith(('/gates/','/channels/')) and u not in ('/gates/','/channels/') else '2026-12-26')}</lastmod></url>\n" for u in urls)+"</urlset>\n"
+ "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{'2026-12-29' if ('matrix' in u or 'matriz' in u or 'arcana' in u or 'arcanos' in u or u.startswith(('/es/','/pt/','/de/','/fr/','/it/','/nl/','/pl/'))) else ('2026-12-28' if u.startswith(('/gates/','/channels/')) and u not in ('/gates/','/channels/') else '2026-12-26')}</lastmod></url>\n" for u in urls)+"</urlset>\n"
 open(os.path.join(OUT,"sitemap.xml"),"w").write(sitemap)
 open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n- {BASE}/relationships/\n- {BASE}/parent-child/\n- {BASE}/couple/\n- {BASE}/business-partner/\n- {BASE}/matrix-of-destiny-calculator/\n- {BASE}/es/matriz-del-destino/\n- {BASE}/pt/matriz-do-destino/\n")
