@@ -135,5 +135,35 @@ document.querySelectorAll("form[data-mx]").forEach(function(form){
    form.requestSubmit();
  });
 });
+
+/* Arcana calculator: personal arcana + 2027 year arcana r(r(day)+month+11) */
+var AL={
+en:{personal:"Your personal arcana (birth day)",talent:"Talent arcana (birth month)",center:"Center arcana (soul comfort)",year:"Your 2027 arcana",collective:"2027 collective arcana: 11 · Strength — soft power for everyone",formula:"Formula: reduce(birth day) + birth month + 11 (2+0+2+7), reduced to 1–22.",timeline:"Your next ten year-arcanas",months:"2027 month-by-month preview",monthNote:"Monthly preview = your 2027 arcana + calendar month, reduced. A theme to reflect on, not a forecast.",yearGift:"2027 in flow",deep:"Want the deep written reading?"},
+es:{personal:"Tu arcano personal (día de nacimiento)",talent:"Arcano de talento (mes)",center:"Arcano central (comodidad del alma)",year:"Tu arcano de 2027",collective:"Arcano colectivo 2027: 11 · La Fuerza — poder suave para todos",formula:"Fórmula: reducir(día) + mes + 11 (2+0+2+7), reducido a 1–22.",timeline:"Tus próximos diez arcanos anuales",months:"Vista previa mes a mes de 2027",monthNote:"Vista mensual = tu arcano de 2027 + mes del calendario, reducido. Un tema para reflexionar, no una predicción.",yearGift:"2027 en flujo",deep:"¿Quieres la lectura profunda por escrito?"},
+pt:{personal:"Seu arcano pessoal (dia de nascimento)",talent:"Arcano de talento (mês)",center:"Arcano central (conforto da alma)",year:"Seu arcano de 2027",collective:"Arcano coletivo de 2027: 11 · A Força — poder suave para todos",formula:"Fórmula: reduzir(dia) + mês + 11 (2+0+2+7), reduzido a 1–22.",timeline:"Seus próximos dez arcanos anuais",months:"Prévia mês a mês de 2027",monthNote:"Prévia mensal = seu arcano de 2027 + mês do calendário, reduzido. Um tema para refletir, não uma previsão.",yearGift:"2027 em fluxo",deep:"Quer a leitura profunda por escrito?"}};
+function yearArcana(d,m,year){var ys=String(year).split("").reduce(function(a,c){return a+ +c;},0);return r(r(d)+m+r(ys));}
+document.querySelectorAll("form[data-arcana]").forEach(function(form){
+ var lang=form.getAttribute("data-arcana")||"en"; if(!AL[lang])lang="en";
+ form.addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var out=document.getElementById(form.getAttribute("data-out"));
+  var d1=readDate(form,"d1");
+  if(!d1){out.innerHTML='<p class="mx-err">'+L[lang].invalid+'</p>';return;}
+  var c=calc(d1[0],d1[1],d1[2]), ya=yearArcana(d1[2],d1[1],2027), t=AL[lang];
+  var tl=""; for(var y=2027;y<=2036;y++){var n=yearArcana(d1[2],d1[1],y);tl+='<span>'+y+': <b>'+n+' '+ARC[lang][n]+'</b></span>';}
+  var MN={en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],es:["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],pt:["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"]}[lang];
+  var mo=""; for(var mm=1;mm<=12;mm++){var mn=r(ya+mm);mo+='<span>'+MN[mm-1]+': <b>'+mn+' '+ARC[lang][mn]+'</b></span>';}
+  out.innerHTML='<div class="mx-read"><h3>'+t.year+': '+ya+' · '+ARC[lang][ya]+'</h3>'
+   +'<p><b>'+t.yearGift+':</b> '+GIFT[lang][ya]+'.</p><p><b>'+L[lang].shadow+':</b> '+SHADOW[lang][ya]+'.</p>'
+   +'<p class="fine">'+t.collective+'<br>'+t.formula+'</p></div>'
+   +card(lang,t.personal,c.A)+card(lang,t.talent,c.B)+card(lang,t.center,c.E)
+   +'<h3>'+t.months+'</h3><div class="mx-facts">'+mo+'</div><p class="fine">'+t.monthNote+'</p>'
+   +'<h3>'+t.timeline+'</h3><div class="mx-facts">'+tl+'</div>';
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ var ex=form.querySelector("[data-example]");
+ if(ex)ex.addEventListener("click",function(){setDate(form,"d1",ex.getAttribute("data-example"));form.requestSubmit();});
+});
+window.__arcanaYear=yearArcana;
 window.__mxCalc=calc;
 })();
