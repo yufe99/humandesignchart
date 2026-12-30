@@ -258,3 +258,49 @@ document.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(lo
   document.getElementById('bdate').value=q.get('d');if(q.get('t'))document.getElementById('btime').value=q.get('t');
   if(q.get('z'))document.getElementById('btz').value=q.get('z');
   document.getElementById('chart-form').dispatchEvent(new Event('submit',{cancelable:true}));}});
+
+// --- First-party analytics: Plausible (production) ---
+// Loaded from static production site code when available; falls back to
+// the supplied IDs. Respects measurement mode and consent.
+const analyticsTags = {
+  plausible: {
+    src: "https://plausible.shipsolo.io/js/script.js",
+    domain: "humandesignchart.online"
+  }
+};
+
+function loadPlausible() {
+  if (window.plausible) return;
+  const siteConfig = window.__shipsiteConfig || {};
+  const tags = siteConfig.analyticsTags || analyticsTags;
+  const p = tags.plausible || analyticsTags.plausible;
+  if (!p || !p.src) return;
+  const s = document.createElement("script");
+  s.defer = true;
+  s.src = p.src;
+  if (p.domain) s.setAttribute("data-domain", p.domain);
+  document.head.appendChild(s);
+}
+
+function initAnalytics() {
+  const siteConfig = window.__shipsiteConfig || {};
+  const mode = (siteConfig.runtimePrivacy && siteConfig.runtimePrivacy.analytics) || "aggregate";
+  if (mode === "none") return;
+  if (mode === "session") {
+    const onConsent = (e) => {
+      if (e.detail === true) {
+        loadPlausible();
+        window.removeEventListener("shipsite:analytics-consent", onConsent);
+      }
+    };
+    window.addEventListener("shipsite:analytics-consent", onConsent);
+    return;
+  }
+  loadPlausible();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initAnalytics);
+} else {
+  initAnalytics();
+}
