@@ -1,4 +1,4 @@
-import { handleApi } from "../_lib/api.js";
+import { handleApi, eventMarker } from "../_lib/api.js";
 
 const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
 const SID_RE = /^[a-f0-9]{16}$/;
@@ -81,6 +81,13 @@ async function handleSiteEvents(request, env) {
     if (propsJson.length <= MAX_PROPS_BYTES) {
       props = body.props;
     }
+  }
+
+  const marker = eventMarker(env);
+  if (marker.site_version_id && !props.site_version_id) {
+    props = { ...props, site_version_id: marker.site_version_id };
+  } else if (marker.site_commit_sha && !props.site_version_id && !props.site_commit_sha) {
+    props = { ...props, site_commit_sha: marker.site_commit_sha };
   }
 
   const id = "evt_" + randomHex16();

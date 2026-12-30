@@ -36,11 +36,51 @@ async function kvJson(env, key) {
 const kvPut = (env, key, value, opts) => env.HD_KV.put(key, JSON.stringify(value), opts);
 const kvNotBound = () => json({ error: "kv_not_bound" }, 503);
 
+// --- Trusted event markers ----------------------------------------------------
+const EVENT_VERSION_RE = /^[A-Za-z0-9._:-]{1,64}$/;
+const COMMIT_SHA_RE = /^[a-f0-9]{40}$/;
+
+export function eventMarker(env) {
+  const version = String(env?.SHIPSITE_EVENT_VERSION || "").trim();
+  if (EVENT_VERSION_RE.test(version)) {
+    return { site_version_id: version };
+  }
+  const commit = String(env?.CF_PAGES_COMMIT_SHA || "").trim().toLowerCase();
+  if (COMMIT_SHA_RE.test(commit)) {
+    return { site_commit_sha: commit };
+  }
+  return {};
+}
+
+function serverEventId() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function writeServerEvent(env, name, props = {}) {
+  if (!env?.DB) return null;
+  const id = "evs_" + serverEventId();
+  const eventProps = { ...eventMarker(env), ...props };
+  try {
+    await env.DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
+    ).bind(id, name, "", JSON.stringify(eventProps), new Date().toISOString(), "").run();
+    return id;
+  } catch {
+    return null;
+  }
+}
+
 // --- Auth -------------------------------------------------------------------
 const SESSION_COOKIE = "hd_session", HINT_COOKIE = "shipsite_session_hint", STATE_COOKIE = "hd_oauth_state";
 export const googleConnected = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SESSION_SECRET);
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64urlJson = (obj) => b64url(new TextEncoder().encode(JSON.stringify(obj)));
+async function b64urlSha256(input) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+  return b64url(buf);
+}
 function unb64url(str) {
   const pad = str.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (str.length % 4)) % 4);
   return Uint8Array.from(atob(pad), (c) => c.charCodeAt(0));
@@ -384,6 +424,7 @@ async function waffoCheckout(request, env) {
   if (checkoutRateLimited(request)) return json({ error: "rate_limited" }, 429);
   const session = await readSession(request, env);
   let body = {}; try { body = await request.json(); } catch { /* default */ }
+  const probe = request.headers.get("x-shipsite-probe") === "1" ? 1 : undefined;
   const alias = { pro: "monthly", "pro-annual": "yearly", annual: "yearly", "one-time": "report" };
   const planKey = alias[body.plan] || body.plan || "monthly";
   if (!PRODUCTS[planKey]) return json({ error: "unknown_plan" }, 400);
@@ -399,17 +440,47 @@ async function waffoCheckout(request, env) {
     amount: PRODUCTS[planKey].amount, currency: "USD", status: "pending", created_at: new Date().toISOString(),
     environment: mode.environment, test_mode: mode.test, source: mode.test ? "test" : "waffo" };
   await kvPut(env, `waffo:order:${orderId}`, order);
-  const sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
-    productId: setup.products[planKey], currency: "USD",
-    ...(email ? { buyerEmail: email } : {}),
-    successUrl: email ? WAFFO_SUCCESS_URL : `${WAFFO_SUCCESS_URL}&guest=1`,
-    orderMerchantExternalId: orderId, metadata: { plan: planKey, kind: kind || "", email: email || "", environment: mode.environment },
-  });
+  let sess;
+  try {
+    sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
+      productId: setup.products[planKey], currency: "USD",
+      ...(email ? { buyerEmail: email } : {}),
+      successUrl: email ? WAFFO_SUCCESS_URL : `${WAFFO_SUCCESS_URL}&guest=1`,
+      orderMerchantExternalId: orderId, metadata: { plan: planKey, kind: kind || "", email: email || "", environment: mode.environment },
+    });
+  } catch {
+    await writeServerEvent(env, "checkout_error", {
+      reason: "timeout_or_network",
+      provider: "waffo",
+      plan_id: planKey,
+      ...(probe ? { probe: 1 } : {}),
+      ...(mode.test ? { test: true } : {}),
+    });
+    return json({ error: "checkout_failed", http_status: 0, response: null }, 502);
+  }
   const d = unwrap(sess.data);
   const checkoutUrl = d && (d.checkoutUrl || (d.session && d.session.checkoutUrl));
-  if (sess.status >= 300 || !checkoutUrl) return json({ error: "checkout_failed", http_status: sess.status, response: sess.data }, 502);
+  if (sess.status >= 300 || !checkoutUrl) {
+    await writeServerEvent(env, "checkout_error", {
+      reason: sess.status >= 300 ? "other" : "timeout_or_network",
+      provider: "waffo",
+      plan_id: planKey,
+      ...(probe ? { probe: 1 } : {}),
+      ...(mode.test ? { test: true } : {}),
+    });
+    return json({ error: "checkout_failed", http_status: sess.status, response: sess.data }, 502);
+  }
   order.waffo_session_id = d.sessionId || null;
   await kvPut(env, `waffo:order:${orderId}`, order);
+  const checkoutOrderDigest = await b64urlSha256(String(d.sessionId || orderId));
+  await writeServerEvent(env, "checkout_started", {
+    plan_id: planKey,
+    offer_id: null,
+    order_id: checkoutOrderDigest,
+    provider: "waffo",
+    ...(probe ? { probe: 1 } : {}),
+    ...(mode.test ? { test: true } : {}),
+  });
   return json({ checkout_url: checkoutUrl, order_id: orderId, plan: planKey, kind, amount: PRODUCTS[planKey].amount, environment: mode.environment, test_mode: mode.test });
 }
 
@@ -470,6 +541,7 @@ async function waffoWebhook(request, env) {
   if (!user.created_at) user.created_at = new Date().toISOString();
 
   if (type === "refund.succeeded") {
+    const alreadyRefunded = order?.status === "refunded";
     if (order) { order.status = "refunded"; order.refunded_at = new Date().toISOString(); await kvPut(env, `waffo:order:${order.id}`, order); }
     if (planKey === "report") {
       const kind = order?.kind || meta.kind;
@@ -479,6 +551,13 @@ async function waffoWebhook(request, env) {
     }
     user.updated_at = new Date().toISOString();
     await kvPut(env, userKey(email), user);
+    if (!alreadyRefunded) {
+      await writeServerEvent(env, "refund", {
+        plan: planKey,
+        amount_usd: Number(order?.amount || PRODUCTS[planKey]?.amount || 0),
+        ...(hookEnv === "test" ? { test: true } : {}),
+      });
+    }
     return done("refund_recorded", { environment: hookEnv });
   }
   if (["subscription.canceling", "subscription.canceled", "subscription.past_due", "subscription.uncanceled"].includes(type)) {
@@ -507,8 +586,21 @@ async function waffoWebhook(request, env) {
     user.subscription_status = "active";
     if (typeof d.orderId === "string" && d.orderId.startsWith("ORD_")) user.waffo_order_id = d.orderId;
   }
+  const isFirstGrant = !order || order.status !== "credited";
   user.updated_at = new Date().toISOString();
   await kvPut(env, userKey(email), user);
+  if (isFirstGrant) {
+    await writeServerEvent(env, "checkout_completed", {
+      plan: planKey,
+      amount_usd: Number(order?.amount || PRODUCTS[planKey].amount),
+      ...(hookEnv === "test" ? { test: true } : {}),
+    });
+    await writeServerEvent(env, "purchase", {
+      plan: planKey,
+      amount_usd: Number(order?.amount || PRODUCTS[planKey].amount),
+      ...(hookEnv === "test" ? { test: true } : {}),
+    });
+  }
   if (order) { order.status = "credited"; order.credited_at = new Date().toISOString(); await kvPut(env, `waffo:order:${order.id}`, order); }
   return done("credited", { plan: planKey, environment: hookEnv, ...accountView(user, env) });
 }
