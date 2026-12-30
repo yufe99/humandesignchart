@@ -131,7 +131,7 @@ add("/","Free Human Design Chart Calculator — No Email, Instant Bodygraph",
 <p class="rel-note">Free preview shows your electromagnetic, compromise and dominance channels — no email, no account. Full report $9.90 each · Pro includes unlimited reports.</p></section>
 <section class="card"><h2>What you get, free</h2><p>Your <a href="/types/">type</a> and strategy, <a href="/authorities/">inner authority</a>, <a href="/profiles/">profile</a>, definition, all nine <a href="/centers/">centers</a> (defined or open), every defined <a href="/channels/">channel</a>, and your 26 personality and design <a href="/gates/">gate</a> activations. Most calculators hide half of this behind an email form; here the whole chart is the free product, and paid plans only add interpretation.</p></section>
 <section><h2>The five Human Design types</h2><div class="grid">{type_cards}</div></section>
-<section class="card"><h2>New to Human Design?</h2><p>Start with <a href="/what-is-human-design/">what Human Design is</a>, then read <a href="/how-to-read-human-design-chart/">how to read your chart</a> in the right order: type first, authority second, profile third, details last. Comparing two charts? Use the free <a href="/compatibility/">compatibility tool</a>.</p></section>""",
+<section class="card"><h2>New to Human Design?</h2><p>Start with <a href="/what-is-human-design/">what Human Design is</a>, then read <a href="/how-to-read-human-design-chart/">how to read your chart</a> in the right order: type first, authority second, profile third, details last. Wondering what the calculator gives you at no cost? See <a href="/human-design-chart-free/">what a free Human Design chart includes</a>. Comparing two charts? Use the free <a href="/compatibility/">compatibility tool</a>.</p></section>""",
  [("Is this Human Design chart really free?","Yes. The full chart — type, authority, profile, centers, channels and gates — is free with no email or account. Paid plans add written interpretation, saved charts and transit tracking."),
   ("Do I need my exact birth time?","Exact time matters most near gate boundaries. If you do not know it, tick the box and we use noon; your type is usually stable across a day, but profile lines and some gates can shift."),
   ("Is my birth data stored?","No. The calculation runs entirely in your browser; nothing is sent to a server.")])
@@ -504,7 +504,8 @@ add("/how-to-read-human-design-chart/","How to Read a Human Design Chart — Ste
 <section class="card"><h2>Step 3 — Profile</h2><p>Your <a href="/profiles/">profile</a> is two numbers (for example 3/5 or 1/3) from the lines of your Sun activations. It describes how you learn — by research, by trial and error, through your network — and the role other people tend to project onto you. Profile explains why the same advice works for one person and fails for another with the same type.</p></section>
 <section class="card"><h2>Step 4 — Centers: defined vs open</h2><p>Colored-in <a href="/centers/">centers</a> are consistent in you. White (open) centers take in and amplify other people, and are where conditioning lives — the open Heart trying to prove itself, the open Head answering questions that are not yours. When you feel unlike yourself around certain people, check which of your open centers they define.</p></section>
 <section class="card"><h2>Step 5 — Channels and gates, last</h2><p><a href="/channels/">Channels</a> connect two centers and define them; <a href="/gates/">gates</a> are the 64 themes at each end. Read these last and lightly: a single gate meaning rarely changes a decision, while type and authority change decisions daily. Personality activations (black) are conscious; design activations (red) run underneath and are often clearer to others than to you.</p>
-<p>Want the interpretation done for you? A full written report is $9.90 one-time, or unlimited with Pro — see <a href="/pricing/">pricing</a>. Our <a href="/chart-reading/">chart reading guide</a> covers what a paid reading includes.</p></section>""",
+<p>Want the interpretation done for you? A full written report is $9.90 one-time, or unlimited with Pro — see <a href="/pricing/">pricing</a>. Our <a href="/chart-reading/">chart reading guide</a> covers what a paid reading includes.</p>
+<p>Not sure what the calculator gives you before you pay for anything? Read <a href="/human-design-chart-free/">what a free Human Design chart includes</a> and how it differs from a paid report.</p></section>""",
  [("What should I look at first in my Human Design chart?","Type and strategy first, then inner authority, then profile. Centers, channels and gates come last — they are detail, not foundation."),
   ("What do the colors and numbers on the chart mean?","Colored centers are defined (consistent), white centers are open. Numbers are gates (1–64) and lines (1–6); black is personality, red is design. See our chart explained page for the full anatomy."),
   ("Do I need my exact birth time to read my chart?","Type is usually stable across a day, but profile lines and some gates can shift near boundaries. Exact time gives the most reliable reading.")])
@@ -531,10 +532,55 @@ add("/celebrity-human-design-chart/","Celebrity Human Design Charts — How to L
 <li>Enter the data in the <a href="/">free calculator</a> with the correct timezone offset for the birth place (watch daylight saving).</li>
 <li>Compare with your own chart: same <a href="/types/">type</a>? Shared <a href="/channels/">channels</a>? That is usually what people actually want to know.</li></ol></section>
 <section class="card"><h2>Read celebrity charts with care</h2><p>A chart describes mechanics, not character or talent. Two people with identical types live completely different lives; fame comes from work, timing and context, not from a defined Throat. Use celebrity charts the way you would use any example — to learn how type, strategy and authority show up in a public life — not as proof the system works or as a template to copy. And be skeptical of any site that states a celebrity's exact profile or incarnation cross without a birth-time source.</p>
-<p>Curious about your own design instead? <a href="/human-design-type-test/">Take the free type test</a>, or read <a href="/how-to-read-human-design-chart/">how to read the chart</a> once you have it.</p></section>""",
+<p>Curious about your own design instead? <a href="/human-design-type-test/">Take the free type test</a>, or read <a href="/how-to-read-human-design-chart/">how to read the chart</a> once you have it. For what the calculator shows at no cost, see <a href="/human-design-chart-free/">what a free Human Design chart includes</a>.</p></section>""",
  [("Can I look up a celebrity's Human Design type?","Yes, with their birth date and place in a free calculator. Without a known birth time the result is approximate — type is usually stable, fine detail may not be."),
   ("Why do celebrity chart sites disagree?","Different assumed birth times or timezone offsets. Near gate boundaries, a few hours can change lines, gates and sometimes authority."),
   ("Is it okay to generate someone else's chart?","For public figures using public birth data, it is a common learning exercise. For private people, ask first — a chart is personal information.")])
+add("/human-design-chart-free/","Human Design Chart Free — What Is Included & How to Get Yours",
+ "What a free Human Design chart includes: type, strategy, inner authority, profile, centers, channels and gates — plus how to get one free and how it differs from a paid report.",
+ """<h1>Human Design Chart Free: What a Free Chart Includes</h1>
+<p class="lede">A human design chart free of charge should still give you the whole structure: type, strategy, inner authority, profile, centers, channels and gates. Here is what "free" actually covers, how to get your own chart in about a minute, and what a paid report adds on top of it.</p>
+<p><a class="cta" href="/">Get your free chart now</a> <a href="/how-to-read-human-design-chart/">How to read it once you have it</a></p>
+<section class="card"><h2>What a free Human Design chart includes</h2>
+<p>Every bodygraph is built from the same building blocks, and none of them require payment to calculate. A complete human design free chart shows:</p>
+<ul>
+<li><b>Type and strategy</b> — which of the five <a href="/types/">types</a> you are and the way your energy is designed to engage: to respond, to respond and inform, to inform, to wait for recognition, or to wait a lunar cycle.</li>
+<li><b>Inner authority</b> — your decision process, set by your defined centers in a fixed priority order. See <a href="/authorities/">the seven inner authorities</a>.</li>
+<li><b>Profile</b> — the two lines from your Sun activations that describe how you learn and the role others project onto you. See <a href="/profiles/">the 12 profiles</a>.</li>
+<li><b>Centers</b> — all nine <a href="/centers/">centers</a>, each one defined (consistent, coloured in) or open (where you take in and amplify other people).</li>
+<li><b>Channels</b> — every complete <a href="/channels/">channel</a>, the gate pairs that connect two centers and define them.</li>
+<li><b>Gates</b> — your activated <a href="/gates/">gates</a> on both sides of the chart: personality activations (black) from your birth moment and design activations (red) from the moment the Sun stood 88 degrees earlier.</li>
+</ul>
+<p>The free calculator on this site shows all of it. Many chart sites show you a bodygraph picture and hold the rest behind an email form; here the structure is the free product, and paying only adds written interpretation on top.</p>
+</section>
+<section class="card"><h2>How to get your free chart</h2>
+<ol>
+<li><b>Collect your birth data.</b> You need your birth date, your birth time, and the timezone offset that was in effect at your birth place (watch for daylight saving time).</li>
+<li><b>Enter it in the <a href="/">free calculator</a>.</b> No sign-up, no email address, no account.</li>
+<li><b>Read the result in order.</b> Type and strategy first, inner authority second, profile third, and only then centers, channels and gates. Our <a href="/how-to-read-human-design-chart/">step-by-step reading guide</a> walks through that sequence.</li>
+</ol>
+<p>No birth time on your birth certificate? Tick the unknown-time box and the calculator uses noon. Type is usually stable across a day, but profile lines and some gates can shift near boundaries, so treat fine detail as an estimate. The calculation runs in your browser — your birth data is never uploaded.</p>
+</section>
+<section class="card"><h2>Free chart vs paid report</h2>
+<p>The difference is structure versus interpretation, not accuracy. A free chart and a paid report are calculated from the same birth data with the same rules.</p>
+<table>
+<tr><th>Free chart</th><th>Paid report</th></tr>
+<tr><td>Type, strategy, inner authority, profile</td><td>How to apply them to work, relationships and decisions</td></tr>
+<tr><td>All nine centers, defined or open</td><td>Where your open centers get conditioned and what to do about it</td></tr>
+<tr><td>Defined channels and your gate activations</td><td>What your channels and gates mean together, in plain language</td></tr>
+<tr><td>The raw material you read yourself</td><td>A written reading you can revisit, saved to your account</td></tr>
+</table>
+<p>For many people the free chart plus a month of experimenting with strategy and authority is enough. If you want the written interpretation done for you, our options are listed on the <a href="/pricing/">pricing page</a>; relationship reports always start with a free preview.</p>
+</section>
+<section class="card"><h2>What a free chart cannot tell you</h2>
+<p>A chart describes mechanics, not character, talent or destiny, and Human Design is a contemplative self-reflection system rather than a science. Two people with the same type live completely different lives. The most common source of confusion is not the calculation but the input: an uncertain birth time or the wrong timezone offset can change lines, gates and occasionally your authority. If a result surprises you, check the data first — our <a href="/about/">method page</a> explains how charts are calculated and where the accuracy limits sit.</p>
+<p>Want to see the same structure in a public life before reading your own? Generate a <a href="/celebrity-human-design-chart/">celebrity Human Design chart</a> and compare it with yours.</p>
+</section>""",
+ [("Is a free Human Design chart really free?","Yes. On this site the full chart — type, strategy, inner authority, profile, centers, channels and gates — is free with no email address and no account. Paid options add written interpretation only."),
+  ("What is the difference between a human design free chart and a paid report?","The calculation is the same. The free chart gives you the structure to read yourself; a paid report interprets how those elements combine in work, relationships and decisions."),
+  ("Can I get a free chart without my birth time?","Yes. Tick the unknown-time box and noon is used. Type is usually stable across a day, but profile lines and some gates can shift near boundaries, so fine detail is an estimate."),
+  ("Is my birth data private?","The chart is calculated in your browser. Your birth date, time and place are never uploaded or stored."),
+  ("Why do free chart sites show different results?","Different assumed birth times or timezone offsets, or different ephemeris precision. Near a gate or line boundary a small difference can change a line or gate, so compare the inputs before comparing the outputs.")])
 COMPAT_FORM="""<form id="compat-form" class="tool">
 <fieldset><legend>Person A</legend><label>Birth date <input type="date" id="adate" required></label>
 <label>Birth time <input type="time" id="atime" value="12:00"></label>
