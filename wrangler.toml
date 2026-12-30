@@ -30,3 +30,8 @@ WAFFO_STORE_ID = "STO_1Fd0QOjuTbwo7wAG9tqKE1"
 [[kv_namespaces]]
 binding = "HD_KV"
 id = "0dca11d47e8443219713a9042dbe6e77"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "humandesignchart-events"
+database_id = "00000000-0000-0000-0000-000000000000"
