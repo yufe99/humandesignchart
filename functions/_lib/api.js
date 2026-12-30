@@ -625,9 +625,90 @@ async function saveChart(request, env) {
   return json({ ok: true, saved: true });
 }
 
+const SERVER_ONLY_EVENTS = new Set([
+  "checkout_started",
+  "checkout_completed",
+  "checkout_error",
+  "checkout_expired",
+  "payment_failed",
+  "purchase",
+  "refund",
+  "paid_task",
+]);
+const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
+const COMMIT_RE = /^[0-9a-f]{40}$/;
+
+function randomEventId(prefix) {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return `${prefix}_${[...bytes].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function trustedBuildMarker(env) {
+  const version = String(env.SHIPSITE_EVENT_VERSION || "").trim();
+  if (version) return { site_version_id: version };
+  const commit = String(env.SHIPSITE_DEPLOY_COMMIT || env.SHIPSITE_DEPLOYMENT_COMMIT || "").trim().toLowerCase();
+  return COMMIT_RE.test(commit) ? { site_commit_sha: commit } : {};
+}
+
+function safeEventProps(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const props = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (!/^[a-z][a-z0-9_]{0,39}$/.test(key)) continue;
+    if (typeof item === "string") props[key] = item.slice(0, 160);
+    else if (typeof item === "number" && Number.isFinite(item)) props[key] = item;
+    else if (typeof item === "boolean") props[key] = item;
+  }
+  return props;
+}
+
+async function writeSiteEvent(env, { name, path: eventPath, props, sid = "", server = false }) {
+  if (!env.DB || typeof env.DB.prepare !== "function") return { ok: false, error: "events_database_not_bound" };
+  const cleanName = String(name || "");
+  if (!EVENT_NAME_RE.test(cleanName)) return { ok: false, error: "invalid_event_name" };
+  if (SERVER_ONLY_EVENTS.has(cleanName)) return { ok: false, error: "server_only_event" };
+  const cleanPath = String(eventPath || "/").slice(0, 500);
+  const cleanProps = safeEventProps(props);
+  if (server) {
+    delete cleanProps.site_version_id;
+    delete cleanProps.site_commit_sha;
+    Object.assign(cleanProps, trustedBuildMarker(env));
+  }
+  const cleanSid = String(sid || "").slice(0, 64);
+  const id = randomEventId("evt");
+  const occurredAt = new Date().toISOString();
+  await env.DB.prepare(
+    "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+  ).bind(id, cleanName, cleanPath, JSON.stringify(cleanProps), occurredAt, cleanSid).run();
+  return { ok: true, id, name: cleanName, path: cleanPath, props: cleanProps, occurred_at: occurredAt, sid: cleanSid };
+}
+
+async function siteEvents(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  let body; try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "bad_request" }, 400);
+  const name = String(body.name || "");
+  if (!EVENT_NAME_RE.test(name)) return json({ error: "invalid_event_name" }, 400);
+  if (SERVER_ONLY_EVENTS.has(name)) return json({ error: "server_only_event" }, 400);
+  if (!env.DB || typeof env.DB.prepare !== "function") return json({ error: "events_database_not_bound" }, 503);
+  try {
+    const stored = await writeSiteEvent(env, {
+      name,
+      path: body.path,
+      props: body.props,
+      sid: body.sid,
+    });
+    return json({ ok: true, event: stored }, 201);
+  } catch (error) {
+    console.error("site event write failed", error instanceof Error ? error.message : String(error));
+    return json({ error: "event_write_failed" }, 500);
+  }
+}
+
 export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/api/_site/events") return siteEvents(request, env);
   if (path === "/api/auth/config") return json({ sign_in_ready: googleConnected(env), google: googleConnected(env) ? { clientId: env.GOOGLE_CLIENT_ID } : null });
   if (path === "/api/auth/google/start" || path === "/api/auth/google" || path === "/auth/google") return googleStart(request, env, url);
   if (path === "/api/auth/google/callback" || path === "/auth/google/callback") return googleCallback(request, env, url);
