@@ -258,3 +258,76 @@ document.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(lo
   document.getElementById('bdate').value=q.get('d');if(q.get('t'))document.getElementById('btime').value=q.get('t');
   if(q.get('z'))document.getElementById('btz').value=q.get('z');
   document.getElementById('chart-form').dispatchEvent(new Event('submit',{cancelable:true}));}});
+
+// --- Unknown birth time stability checker (2026-12-31) ---
+// Reuses computeChart (hd.js): samples the chosen window every 10 minutes and
+// reports which parts of the chart hold across the whole window. Shares are
+// shares of sampled times in the window, NOT probabilities of being a type.
+const TYPE_COLOR={'Generator':'#8e2a5c','Manifesting Generator':'#c65b97','Manifestor':'#4a2266','Projector':'#2a6f8e','Reflector':'#b08a2a'};
+function fmtMin(m){if(Math.round(m)===1440)return '24:00';m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function stabilityScan(y,mo,da,tz,start,end){
+ const samples=[];
+ for(let m=start;m<end;m+=10){const c=computeChart(y,mo,da,Math.floor(m/60)%24,m%60,tz);samples.push({m,c});}
+ if(!samples.length)return null;
+ const key=c=>c.type+'|'+c.profile+'|'+c.authority+'|'+c.definition;
+ const segments=[];let cur=null;
+ samples.forEach(s=>{if(cur&&cur.key===key(s.c)){cur.end=s.m+10;cur.n++;}
+  else{cur={key:key(s.c),start:s.m,end:s.m+10,n:1,c:s.c};segments.push(cur);}});
+ const tally=fn=>{const t={};samples.forEach(s=>{const k=fn(s.c);t[k]=(t[k]||0)+1;});return Object.entries(t).sort((a,b)=>b[1]-a[1]);};
+ const centers=Object.keys(CENTER_NAMES).map(k=>({k,n:samples.filter(s=>s.c.defined.includes(k)).length}));
+ const chanCount={};samples.forEach(s=>s.c.channels.forEach(([a,b])=>{const k=a+'–'+b;chanCount[k]=(chanCount[k]||0)+1;}));
+ return{samples,segments,types:tally(c=>c.type),profiles:tally(c=>c.profile),
+  authorities:tally(c=>c.authority),combos:tally(c=>c.type+' · '+c.authority),
+  centers,channels:Object.entries(chanCount).sort((a,b)=>b[1]-a[1]),total:samples.length};}
+function stabilityHTML(r,winLabel,noon){
+ const pct=n=>Math.round(100*n/r.total)+'%';
+ const top=r.combos[0],topShare=top[1]/r.total;
+ const verdict=r.combos.length===1?['Stable','Your type and authority are the same at every sampled time in this window. A noon chart would not mislead you on those two — though profile lines and individual gates can still shift (see below).']
+  :topShare>=0.75?['Mostly stable','One type-and-authority combination covers most of this window, but it is not the whole window. Treat it as your working chart, and keep the alternative in mind until you can narrow the time.']
+  :['Time-sensitive','This window contains genuinely different charts. Do not settle on one type yet — narrowing the birth window will help more than any single guess, including noon.'];
+ const bar=r.segments.map(s=>`<div title="${fmtMin(s.start)}–${fmtMin(s.end)} ${s.c.type} ${s.c.profile}" style="flex:${s.n};background:${TYPE_COLOR[s.c.type]};min-width:3px"></div>`).join('');
+ const rows=r.segments.map(s=>`<tr><td>${fmtMin(s.start)}–${fmtMin(s.end)}</td><td><b>${s.c.type}</b></td><td>${s.c.profile}</td><td>${s.c.authority}</td><td>${s.c.definition}</td><td>${pct(s.n)}</td></tr>`).join('');
+ const shareList=list=>list.map(([k,n])=>`<b>${k}</b> ${pct(n)}`).join(' · ');
+ const alwaysC=r.centers.filter(x=>x.n===r.total).map(x=>CENTER_NAMES[x.k]);
+ const flipC=r.centers.filter(x=>x.n>0&&x.n<r.total).map(x=>CENTER_NAMES[x.k]+' ('+pct(x.n)+' defined)');
+ const neverC=r.centers.filter(x=>x.n===0).map(x=>CENTER_NAMES[x.k]);
+ const alwaysCh=r.channels.filter(([,n])=>n===r.total).map(([k])=>k);
+ const flipCh=r.channels.filter(([,n])=>n<r.total).map(([k,n])=>k+' ('+pct(n)+')');
+ const noonNote=noon?`<p><b>The noon guess:</b> a 12:00 chart for this date gives <b>${noon.type} ${noon.profile}, ${noon.authority} authority</b>. ${r.combos.length===1?'That matches the whole window on type and authority.':'Compare it with the table above before trusting it — noon is just one sampled moment, not a summary of the day.'}</p>`:'';
+ const next=r.combos.length===1||topShare>=0.75
+  ?`<p>Your chart is steady enough to read as <b>${top[0]}</b>. Run the <a href="/">full free chart</a> at any time inside this window, read your <a href="/types/${TYPE_SLUG[top[0].split(' · ')[0]]}/">type guide</a>, and if you want the written interpretation, the full report is $9.90 one-time (unlimited with Pro, $6.99/mo or $49/yr) — <a href="/pricing/">see pricing</a>.</p>`
+  :`<p>Before buying any report, narrow the window: birth certificate or hospital record first, then family memory of morning vs evening, then re-run this checker on the smaller window. A $9.90 report built on the wrong type helps no one — the free scan above is the honest next step.</p>`;
+ return `<div class="result-head"><h2>${verdict[0]} — ${winLabel}</h2><p>${verdict[1]}</p>
+ <p class="fine">Sampled every 10 minutes (${r.total} charts) with the same engine as our <a href="/">chart calculator</a>. Percentages are shares of sampled times in the window, not probabilities — births are not spread evenly across a day, and this tool cannot tell you which segment you were born in.</p></div>
+ <div class="card"><h3>How the day breaks down</h3>
+ <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;margin:.6rem 0" role="img" aria-label="Timeline of chart types across the window">${bar}</div>
+ <p><b>Type:</b> ${shareList(r.types)}<br><b>Profile:</b> ${shareList(r.profiles)}<br><b>Authority:</b> ${shareList(r.authorities)}</p>
+ <table><tr><th>Local time</th><th>Type</th><th>Profile</th><th>Authority</th><th>Definition</th><th>Share</th></tr>${rows}</table>
+ <p class="fine">Segment edges are accurate to the 10-minute sampling step; a boundary shown as 09:00 falls somewhere in the 10 minutes before it.</p>${noonNote}</div>
+ <div class="card"><h3>What holds, what flips</h3>
+ <p><b>Centers defined all window:</b> ${alwaysC.join(', ')||'none'}<br>
+ <b>Centers that flip:</b> ${flipC.join(', ')||'none'}<br>
+ <b>Centers open all window:</b> ${neverC.join(', ')||'none'}</p>
+ <p><b>Channels defined all window:</b> ${alwaysCh.join(', ')||'none'}<br>
+ <b>Channels that come and go:</b> ${flipCh.join(', ')||'none'}</p>
+ <p>Anything in the “all window” lists is safe to read about now, whatever your exact time. Anything that flips is exactly what a narrower birth window would settle.</p></div>
+ <div class="card"><h3>What to do next</h3>${next}</div>`;}
+document.addEventListener('DOMContentLoaded',()=>{
+ const f=document.getElementById('unknown-time-form');if(!f)return;
+ f.addEventListener('submit',e=>{e.preventDefault();
+  const [y,mo,da]=document.getElementById('udate').value.split('-').map(Number);
+  const tz=parseFloat(document.getElementById('utz').value);
+  const win=document.getElementById('uwindow').value;
+  const WINS={all:[0,1440,'the whole day'],night:[0,360,'night (00:00–06:00)'],
+   morning:[360,720,'morning (06:00–12:00)'],afternoon:[720,1080,'afternoon (12:00–18:00)'],
+   evening:[1080,1440,'evening (18:00–24:00)']};
+  let start,end,label;
+  if(win==='approx'){const[h,mi]=(document.getElementById('uapprox').value||'12:00').split(':').map(Number);
+   const c=h*60+mi;start=Math.max(0,c-120);end=Math.min(1440,c+120);
+   label='±2 hours around '+fmtMin(c)+(start===0||end===1440?' (clipped at midnight — if you may have been born either side of midnight, also scan the neighbouring date)':'');}
+  else{[start,end,label]=WINS[win];}
+  const r=stabilityScan(y,mo,da,tz,start,end);
+  const noon=(start<=720&&720<end)?computeChart(y,mo,da,12,0,tz):null;
+  const out=document.getElementById('unknown-result');
+  out.innerHTML=stabilityHTML(r,label,noon);
+  out.scrollIntoView({behavior:'smooth'});});});
