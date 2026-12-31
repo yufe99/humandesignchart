@@ -40,8 +40,8 @@ YEAR_TABLE_INTRO = """<section class="card"><h2>All 22 arcanas as a year theme</
 def build(add):
     # 1 MAIN
     add("/arcana-calculator/",
-      "Arcana Calculator — Your Personal Arcana & 2027 Year Arcana, Free",
-      "Free arcana calculator: birth date in, personal arcana, talent, center and your 2027 year arcana out — with gift/shadow readings, a month-by-month 2027 preview and a ten-year timeline. No sign-up.",
+      "Arcana Calculator — Personal & 2027 Arcana, Free",
+      "Free arcana calculator: personal, talent, center and 2027 year arcana from your birth date, with gift/shadow readings. No sign-up.",
       f"""<section class="mx-hero"><p class="eyebrow">Free · No sign-up · Full result</p>
 <h1>Arcana Calculator</h1>
 <p class="lede">One birth date, four numbers that matter: your personal arcana, your talent arcana, your center arcana — and the arcana that colors your 2027. All 22 Major Arcana, calculated in your browser, nothing uploaded.</p>
@@ -73,8 +73,8 @@ def build(add):
 
     # 2 2027 YEAR PAGE
     add("/2027-arcana-calculator/",
-      "2027 Arcana Calculator — Your Personal Year Arcana for 2027, Free",
-      "Calculate your 2027 arcana from your birth date: formula reduce(day)+month+11, gift and shadow reading, month-by-month 2027 preview and ten-year timeline. Free, no sign-up.",
+      "2027 Arcana Calculator — Your Year Arcana, Free",
+      "Your 2027 arcana from your birth date: reduce(day)+month+11, gift/shadow reading, monthly preview, ten-year timeline. Free.",
       f"""<section class="mx-hero"><p class="eyebrow">Free · 2027 year theme · No sign-up</p>
 <h1>2027 Arcana Calculator</h1>
 <p class="lede">2027 adds up to 11 — Strength, the soft-power arcana — for everyone. Your birth date decides how that year actually lands on you. Enter it and get your personal 2027 arcana, a month-by-month preview, and the next ten years in one line.</p>
@@ -98,8 +98,8 @@ def build(add):
 
     # 3 WHAT IS MY ARCANA
     add("/what-is-my-arcana/",
-      "What Is My Arcana? Find Your Personal, Talent & Center Arcana Free",
-      "What is my arcana? Enter your birth date to find your personal arcana, talent arcana and center arcana — what each position means, how the numbers are calculated, and how to read them together.",
+      "What Is My Arcana? Personal, Talent & Center — Free",
+      "What is my arcana? Find your personal, talent and center arcana from your birth date — what each means and how to read them.",
       f"""<section class="mx-hero"><p class="eyebrow">Free · No sign-up · Explained plainly</p>
 <h1>What Is My Arcana?</h1>
 <p class="lede">Short answer: it is the Major Arcana number your birth date reduces to — and you actually have several, one per position. Find yours below, then read what each one is for.</p>
@@ -121,8 +121,8 @@ def build(add):
 
     # 4 ARCANA NUMBER
     add("/arcana-number-calculator/",
-      "Arcana Number Calculator — Birth Date to Arcana Number 1–22, Free",
-      "Arcana number calculator: convert any birth date to its arcana numbers 1–22 — personal, talent, center and 2027 year number — with the reduction rule explained and every number's meaning.",
+      "Arcana Number Calculator — Birth Date to 1–22, Free",
+      "Arcana number calculator: any birth date to arcana numbers 1–22 — personal, talent, center, 2027 — rule and meanings explained.",
       f"""<section class="mx-hero"><p class="eyebrow">Free · Numbers 1–22 · No sign-up</p>
 <h1>Arcana Number Calculator</h1>
 <p class="lede">Every birth date hides a small set of numbers between 1 and 22. This calculator extracts them — personal, talent, center and your 2027 year number — and shows the arithmetic, so the result is checkable, not mystical.</p>
@@ -202,4 +202,4 @@ def build(add):
        ("Preciso da hora ou do local de nascimento?","Não. Só a data é usada: dia, mês e ano."),
        ("Por que outro site mostrou um arcano diferente?","Outras escolas subtraem 22 em vez de somar dígitos, ou usam a carta anual do tarô somando mês+dia+ano completo. Aqui a fórmula está publicada para conferir."),
        ("O resultado completo é grátis?","Sim: arcanos pessoal, de talento, central e de 2027 com dom e sombra, prévia mensal e linha de dez anos, sem conta nem e-mail.")],
-      lang="pt", alternates=ALTS)
+      lang="pt-BR", alternates=ALTS)
