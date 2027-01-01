@@ -37,6 +37,109 @@ CROSS_RZ = """<section class="card"><h2>Your arcana is the year. Your sign is th
 YEAR_TABLE_INTRO = """<section class="card"><h2>All 22 arcanas as a year theme</h2>
 <p>Whatever number the calculator gives you for 2027, read it in three passes: the gift first (what the year rewards), the watch-out second (how the same energy trips you), and one concrete practice third. A year arcana is weather, not fate — it describes the prevailing wind, and you still steer.</p></section>"""
 
+# --- Projector page enrichment (2027-01-01) ------------------------------
+# /types/projector/ (and the type pages that should link to it) are generated
+# by build.py's TYPES loop. That file is outside this task's write scope, so
+# the richer Projector body, its FAQ and the cross-links are patched into the
+# same page list here, after build.py has registered those pages. Only those
+# four pages change; H1, canonical, routes, language and analytics do not.
+PROJECTOR_FAQ = [
+    ("What is a Human Design Projector?",
+     "A Projector is one of the five Human Design types: a chart with no defined Sacral center and no motor connected to the Throat. The strategy is to wait for the invitation, the signature is success and the not-self theme is bitterness. Projectors are the guides and advisers of the system — roughly one in five people."),
+    ("How does a Projector make decisions?",
+     "By inner authority, not by the mind. Depending on which centers are defined, that means emotional clarity over time (Solar Plexus), splenic intuition in the moment, ego or self-projected authority, or mental and environmental authority when no inner authority is defined. The mind is for processing, not for deciding."),
+    ("Why does a Projector feel bitter or exhausted?",
+     "Bitterness is the Projector not-self theme: it shows up when guidance is offered before it is asked for, or when a Projector pushes like a Generator to prove their worth. Exhaustion usually means working without recognition or invitation, or running a pace the design was never meant to sustain."),
+    ("Can a Projector have a normal career and family life?",
+     "Yes — the route is just different. Projectors succeed where their insight is recognised and invited: consulting, coaching, design, strategy, analysis, teaching. At home the same rule applies: advice lands when it is asked for, not when it is pushed."),
+    ("What does 'wait for the invitation' actually mean?",
+     "It means do not initiate guidance or commit your energy before someone asks. You can still study, train, publish and make yourself easy to find; what you wait for is the request. It is a timing rule for energy and advice, not a rule against having a life."),
+]
+
+PROJECTOR_LINKS = {
+    "/types/": '<section class="card"><h2>Deep dive: the Projector</h2><p>The <a href="/types/projector/">Human Design Projector</a> page covers strategy, signature and not-self theme, energy management across defined and open centers, relationships, work and the common misconceptions — plus the full FAQ.</p></section>',
+    "/chart-reading/": '<section class="card"><h2>Reading a Projector chart</h2><p>For a worked example of the reading order above, see the <a href="/types/projector/">Human Design Projector</a> page: strategy, signature, not-self theme, defined and open centers, work and relationships.</p></section>',
+    "/types/generator/": '<section class="card"><h2>See also: Projector</h2><p>This page covers the sacral Generator; its non-sacral counterpart is the <a href="/types/projector/">Human Design Projector</a> — wait for the invitation, success as signature, bitterness as not-self theme. Or browse <a href="/types/">all five types</a>.</p></section>',
+}
+
+def _projector_body(esc, v):
+    strengths = "".join(f"<li>{esc(s)}</li>" for s in v.get("strengths", []))
+    pitfalls = "".join(f"<li>{esc(s)}</li>" for s in v.get("pitfalls", []))
+    return f"""<h1>Human Design {esc(v['name'])}</h1><p class="lede">{esc(v['summary'])}</p>
+<div class="facts"><div><b>Share</b>{esc(v['share'])}</div><div><b>Strategy</b>{esc(v['strategy'])}</div>
+<div><b>Signature</b>{esc(v['signature'])}</div><div><b>Not-self</b>{esc(v['not_self'])}</div><div><b>Aura</b>{esc(v['aura'])}</div></div>
+<section class="card"><h2>Strengths</h2><ul>{strengths}</ul>
+<h2>Common pitfalls</h2><ul>{pitfalls}</ul></section>
+<section class="card"><h2>At work</h2><p>{esc(v['work'])}</p><h2>In relationships</h2><p>{esc(v['relationships'])}</p></section>
+<section class="card"><h2>Strategy: wait for the invitation</h2>
+<p>The Projector strategy is to wait for the invitation. It is the most misunderstood sentence in Human Design, because "wait" sounds like doing nothing. What it actually means is mechanical: a Projector's aura is focused and absorbing — it takes other people in and sees them more clearly than they see themselves. That insight is real, and it is also why unsolicited guidance so often lands badly. Advice offered before it is asked for reads as pressure, criticism or interference, and the Projector is the one who pays for it in rejection and burnout.</p>
+<p>Waiting for the invitation means letting recognition arrive first. You can still study, train, publish, build a reputation, be visible and make yourself easy to find — none of that is initiating. What you hold back is the delivery of guidance and the commitment of your energy until someone asks, hires, books or invites you. The invitation is not a formality; it is the signal that your insight has somewhere to land.</p>
+<p>Recognition is the other half of the mechanic. The invitation rarely comes from a stranger who has not noticed you; it comes from someone who has seen how you think. So the practical Projector advice is to become known for one thing and let people come to it, rather than broadcasting in all directions and hoping something sticks.</p></section>
+<section class="card"><h2>Signature and not-self theme: success and bitterness</h2>
+<p>The Projector signature is <b>success</b> — the felt sense of being recognised, of your guidance being taken up, of energy returning instead of draining. The not-self theme is <b>bitterness</b>: the sour, resentful feeling that builds when you give and give and nobody asked, or when you push like a Generator and meet resistance.</p>
+<p>Bitterness is the most useful alarm a Projector has. It is not a personality flaw and not something to argue yourself out of; it is feedback that the timing was wrong — an uninvited offer, a role taken on to prove your worth, or a pace borrowed from someone else's design. When it shows up, ask a mechanical question rather than a moral one: who asked for this? If nobody did, stop offering and wait for the request.</p></section>
+<section class="card"><h2>Energy management: defined and open centers</h2>
+<p>A Projector has no defined Sacral center and no motor connected to the Throat. That single fact explains most of the energy advice: your energy is not the renewable, all-day battery that sacral types run on. It is focused, penetrative and best spent in concentrated sessions with real recovery between them.</p>
+<p>Defined centers are the parts of you that stay consistent — where your reliable authority, your gift and your stamina live, and where you can afford to work from. Open centers are where you take in and amplify other people. For a Projector that matters more than for most, because an open Sacral amplifies the sacral energy around it and does not know when to stop: you can work a long day in a room full of Generators, feel fine, and then crash for a week without seeing the connection.</p>
+<ul>
+<li><b>Defined centers</b> — work from these. They are what people recognise when they invite you.</li>
+<li><b>Open centers</b> — treat what you feel there as information, not obligation. Much of it is borrowed; check whether it is still true when you leave the room.</li>
+<li><b>Rest is part of the design, not a failure of it.</b> Projectors are built for depth, not duration. Schedule recovery before you need it.</li>
+<li><b>Environment matters more than willpower.</b> An open center will happily amplify a pace you could never sustain alone.</li>
+</ul>
+<p>This is a reflection tool, not medical advice. If you are tired all the time, that is information about pacing and recognition rather than a diagnosis — and persistent fatigue is worth a doctor's appointment, not a chart.</p></section>
+<section class="card"><h2>Projectors in relationships</h2>
+<p>In relationships the invitation becomes a daily practice rather than a career strategy. A Projector usually sees what is going on with a partner, a friend or a child quite clearly — and the fastest way to damage the relationship is to say it before it has been asked for. Wait to be invited into the conversation, then say it fully.</p>
+<p>The other side of the mechanic is recognition. Projectors thrive with people who value their perspective and ask for it, and wilt with people who hear their advice as nagging or who need constant output to feel loved. Because open centers amplify, a Projector can easily mistake a partner's emotional weather for their own; asking whether a feeling was there before the other person walked in is a simple and surprisingly reliable test.</p>
+<p>Projectors also need time that is genuinely theirs. Because the aura absorbs, time alone is not antisocial — it is how borrowed material gets sorted out and handed back.</p></section>
+<section class="card"><h2>Projectors at work</h2>
+<p>Projectors are the natural guides of the system, but the route to that role runs through recognition rather than through volume of output. The work that suits a Projector is work where insight is the product: consulting, coaching, strategy, design, analysis, teaching, advising — anything where someone is paying for how you see rather than how long you stay.</p>
+<ul>
+<li><b>Get invited.</b> Apply for the specific role, pitch the specific problem, answer the question that was actually asked. Unsolicited proposals are the classic Projector energy leak.</li>
+<li><b>Do not compete on hours.</b> In a workplace built for sacral energy, a Projector who tries to out-work everyone burns out and gets judged for it. Compete on the quality of your insight instead.</li>
+<li><b>Build a reputation people can invite.</b> Visible expertise is how recognition arrives; publishing, teaching and doing good work in public is not initiating, it is making the invitation possible.</li>
+<li><b>Protect recovery.</b> Deep work in focused blocks, with real gaps between them — that is how this design is meant to run.</li>
+</ul></section>
+<section class="card"><h2>Common misconceptions about Projectors</h2>
+<ul>
+<li><b>"Projectors are lazy."</b> No defined Sacral does not mean no energy. It means energy that is focused and non-renewable in the sacral sense — so pushing for long hours costs more and recovers slower.</li>
+<li><b>"Waiting for the invitation means doing nothing."</b> You still train, build, publish and make yourself findable. What you hold back is uninvited guidance and premature commitment.</li>
+<li><b>"Projectors can't lead."</b> They can, and often do — as guides, managers and advisers. The difference is that the role arrives through recognition, not through taking charge.</li>
+<li><b>"Projectors are passive or shy."</b> Type describes mechanics, not personality. A loud, sociable person can be a Projector; a quiet one can be a Generator.</li>
+<li><b>"Projectors need permission for everything."</b> The invitation is about guidance and energy commitment. Daily life, small choices and your own projects do not need anyone's approval.</li>
+<li><b>"Bitterness means you're a negative person."</b> It is the not-self signal that the timing was wrong — useful information, not a character verdict.</li>
+<li><b>"Projectors are the rare type."</b> They are roughly one in five people. The genuinely rare type is the Reflector, at about one percent.</li>
+</ul></section>
+<section class="card"><h2>Check it on your own chart</h2>
+<p>Type is calculated, not guessed: run the <a href="/">free Human Design chart calculator</a> and look at whether the Sacral center is defined and whether a motor reaches the Throat. Then read the result in order with the <a href="/chart-reading/">chart reading guide</a>, and find your decision process on the <a href="/authorities/">inner authority</a> page. Comparing two people? Use the <a href="/compatibility/">compatibility calculator</a>.</p></section>
+<p><a class="cta" href="/">Check if this is your type — free chart</a> · <a href="/chart-reading/">Read your chart step by step</a> · <a href="/types/">All five types</a></p>"""
+
+def _enrich_type_pages(add):
+    g = getattr(add, "__globals__", None)
+    if not isinstance(g, dict):
+        return
+    pages = g.get("pages")
+    types = g.get("TYPES")
+    esc = g.get("esc")
+    if not isinstance(pages, list) or not isinstance(types, dict) or not callable(esc):
+        return
+    v = types.get("projector")
+    if not isinstance(v, dict):
+        return
+    updated = []
+    for page in pages:
+        if not (isinstance(page, tuple) and len(page) == 7):
+            updated.append(page)
+            continue
+        path, title, desc, body, faq, lang, alternates = page
+        if path == "/types/projector/":
+            updated.append((path, title, desc, _projector_body(esc, v), PROJECTOR_FAQ, lang, alternates))
+        elif path in PROJECTOR_LINKS and isinstance(body, str):
+            updated.append((path, title, desc, body + PROJECTOR_LINKS[path], faq, lang, alternates))
+        else:
+            updated.append(page)
+    pages[:] = updated
+
 def build(add):
     # 1 MAIN
     add("/arcana-calculator/",
@@ -203,3 +306,5 @@ def build(add):
        ("Por que outro site mostrou um arcano diferente?","Outras escolas subtraem 22 em vez de somar dígitos, ou usam a carta anual do tarô somando mês+dia+ano completo. Aqui a fórmula está publicada para conferir."),
        ("O resultado completo é grátis?","Sim: arcanos pessoal, de talento, central e de 2027 com dom e sombra, prévia mensal e linha de dez anos, sem conta nem e-mail.")],
       lang="pt-BR", alternates=ALTS)
+
+    _enrich_type_pages(add)
