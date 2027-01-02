@@ -164,6 +164,37 @@ document.querySelectorAll("form[data-arcana]").forEach(function(form){
  var ex=form.querySelector("[data-example]");
  if(ex)ex.addEventListener("click",function(){setDate(form,"d1",ex.getAttribute("data-example"));form.requestSubmit();});
 });
+/* Karmic tail calculator: tail = [r(D+E), r(D+r(D+E)), D], same calc() as the matrix pages */
+document.querySelectorAll("form[data-karmic]").forEach(function(form){
+ var lang=form.getAttribute("data-karmic")||"en"; if(!ARC[lang])lang="en";
+ form.addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var out=document.getElementById(form.getAttribute("data-out"));
+  var d1=readDate(form,"d1");
+  if(!d1){out.innerHTML='<p class="mx-err">'+L[lang].invalid+'</p>';return;}
+  var c=calc(d1[0],d1[1],d1[2]), t=c.tail;
+  var POS=[
+   ["1 · Near the center — the pattern as you meet it","This is the doorway of the loop: the energy you notice first when the pattern starts running, in a relationship, a job or a spending habit. It is also the easiest of the three to catch in real time."],
+   ["2 · The hinge — what keeps it looping","The middle number is the mechanism. It explains why knowing about the pattern has not, by itself, stopped it: this is the move you make that quietly resets the loop."],
+   ["3 · The tip — the root theme (your life-task number)","The last number is always your life-task number, the bottom point of the whole chart. Read it as the underlying theme the loop is built on, not as a verdict. It changes slowest, and only through practice, not insight alone."]];
+  var cards=t.map(function(n,i){
+   return '<div class="mx-read"><h3>'+POS[i][0]+': '+n+' · '+ARC[lang][n]+'</h3><p>'+POS[i][1]+'</p>'
+    +'<p><b>'+L[lang].gift+':</b> '+GIFT[lang][n]+'.</p><p><b>'+L[lang].shadow+':</b> '+SHADOW[lang][n]+'.</p></div>';
+  }).join("");
+  out.innerHTML='<div class="mx-read"><h2>Your karmic tail: '+t.join(" – ")+'</h2>'
+   +'<p>'+t.map(function(n){return n+" "+ARC[lang][n];}).join(" · ")+'</p>'
+   +'<p class="fine">Check the arithmetic: portrait '+c.A+' + talent '+c.B+' + resource '+c.C+' → life task '+c.D+', center '+c.E
+   +'. Near-center point = '+c.D+' + '+c.E+' reduced = '+t[0]+'; hinge = '+c.D+' + '+t[0]+' reduced = '+t[1]+'; tip = life task '+t[2]+'.</p></div>'
+   +cards
+   +'<div class="mx-facts"><span>'+L[lang].center+': <b>'+c.E+' '+ARC[lang][c.E]+'</b></span>'
+   +'<span>'+L[lang].heart+': <b>'+c.heart+' '+ARC[lang][c.heart]+'</b></span>'
+   +'<span>'+L[lang].money+': <b>'+c.money+' '+ARC[lang][c.money]+'</b></span></div>'
+   +'<p class="fine">The tail is one ray of the full chart. See it in context — center, heart and money lines included — in the <a href="/matrix-of-destiny-calculator/">free Matrix of Destiny calculator</a>.</p>';
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ var ex=form.querySelector("[data-example]");
+ if(ex)ex.addEventListener("click",function(){setDate(form,"d1",ex.getAttribute("data-example"));form.requestSubmit();});
+});
 window.__arcanaYear=yearArcana;
 window.__mxCalc=calc;
 })();

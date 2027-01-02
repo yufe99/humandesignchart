@@ -24,9 +24,9 @@ ARCANA=[
 (21,"The World","completion, wholeness, at home anywhere","restlessness that never lets anything finish"),
 (22,"The Fool","beginner energy and the courage to leap","recklessness rebranded as freedom"),
 ]
-LINKS_EN="""<nav class="mx-links"><a href="/matrix-of-destiny-calculator/">Calculator</a><a href="/matrix-of-destiny-chart/">The chart explained</a><a href="/matrix-destiny-compatibility/">Compatibility</a><a href="/destiny-matrix-reading/">How to read yours</a><a href="/arcana-calculator/">Arcana calculator</a><a href="/2027-arcana-calculator/">2027 arcana</a><a href="/es/matriz-del-destino/">Español</a><a href="/pt/matriz-do-destino/">Português</a><a href="/">Human Design chart</a></nav>"""
+LINKS_EN="""<nav class="mx-links"><a href="/matrix-of-destiny-calculator/">Calculator</a><a href="/karmic-tail-calculator/">Karmic tail</a><a href="/matrix-of-destiny-chart/">The chart explained</a><a href="/matrix-destiny-compatibility/">Compatibility</a><a href="/destiny-matrix-reading/">How to read yours</a><a href="/arcana-calculator/">Arcana calculator</a><a href="/2027-arcana-calculator/">2027 arcana</a><a href="/es/matriz-del-destino/">Español</a><a href="/pt/matriz-do-destino/">Português</a><a href="/">Human Design chart</a></nav>"""
 FUNNEL="""<section class="locked"><p class="eyebrow">Go deeper, in writing</p><h2>Your numbers are free. The interpretation is where it gets personal.</h2><p>The full matrix above costs nothing and never will. If you want the same kind of depth applied to your Human Design chart — type, authority, profile and how you connect with the people closest to you — our written reports are <b>$9.90 one-time</b> (unlimited with Pro), no auto-renewal on single reports.</p><p><a class="cta" href="/pricing/">See pricing</a> <a class="cta" href="/relationships/">Relationship reports</a></p></section>"""
-def tool(lang="en",compat=False,example="1990-05-17",example2="1992-03-08"):
+def tool(lang="en",compat=False,example="1990-05-17",example2="1992-03-08",karmic=False):
     T={"en":("Your birth date","Partner's birth date","Calculate my matrix","Try the example","Free · no sign-up · calculated in your browser, nothing uploaded."),
        "es":("Tu fecha de nacimiento","Fecha de nacimiento de tu pareja","Calcular mi matriz","Probar el ejemplo","Gratis · sin registro · se calcula en tu navegador, nada se sube."),
        "pt":("Sua data de nascimento","Data de nascimento do parceiro","Calcular minha matriz","Testar o exemplo","Grátis · sem cadastro · calculado no seu navegador, nada é enviado."),
@@ -49,16 +49,18 @@ def tool(lang="en",compat=False,example="1990-05-17",example2="1992-03-08"):
     def date_fields(name):
         days="".join(f'<option value="{d}">{d}</option>' for d in range(1,32))
         months="".join(f'<option value="{i+1}">{m}</option>' for i,m in enumerate(DMY[3]))
-        years="".join(f'<option value="{y}">{y}</option>' for y in range(2026,1919,-1))
+        years="".join(f'<option value="{y}">{y}</option>' for y in range(2027,1919,-1))
         return (f'<span class="mx-date">'
           f'<select name="{name}_d" aria-label="{DMY[0]}" required><option value="">{DMY[0]}</option>{days}</select>'
           f'<select name="{name}_m" aria-label="{DMY[1]}" required><option value="">{DMY[1]}</option>{months}</select>'
           f'<select name="{name}_y" aria-label="{DMY[2]}" required><option value="">{DMY[2]}</option>{years}</select></span>')
     second=f'<label>{T[1]} {date_fields("d2")}</label>' if compat else ""
     ex2=f' data-example2="{example2}"' if compat else ""
-    return (f'<form class="tool mx-tool" data-mx="{lang}" data-out="mx-result">'
+    mode=f'data-karmic="{lang}"' if karmic else f'data-mx="{lang}"'
+    btn="Calculate my karmic tail" if karmic else T[2]
+    return (f'<form class="tool mx-tool" {mode} data-out="mx-result">'
       f'<label>{T[0]} {date_fields("d1")}</label>{second}'
-      f'<button type="submit">{T[2]}</button>'
+      f'<button type="submit">{btn}</button>'
       f'<button type="button" class="mx-example" data-example="{example}"{ex2}>{T[3]} ({example})</button>'
       f'<p class="fine">{T[4]}</p></form><div id="mx-result" aria-live="polite"></div>'
       f'<script src="/matrix.js" defer></script>')
