@@ -637,24 +637,39 @@ const SERVER_ONLY_EVENTS = new Set([
 ]);
 const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
 const COMMIT_RE = /^[0-9a-f]{40}$/;
+const VERSION_RE = /^[A-Za-z0-9._:-]{1,80}$/;
 
 function randomEventId(prefix) {
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   return `${prefix}_${[...bytes].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
 }
 
+// Build markers are first-party only: a validated site_version_id from the
+// deployed build, otherwise its immutable 40-hex commit. Omit if unavailable.
 function trustedBuildMarker(env) {
-  const version = String(env.SHIPSITE_EVENT_VERSION || "").trim();
-  if (version) return { site_version_id: version };
-  const commit = String(env.SHIPSITE_DEPLOY_COMMIT || env.SHIPSITE_DEPLOYMENT_COMMIT || "").trim().toLowerCase();
+  const version = String(env?.SHIPSITE_EVENT_VERSION || "").trim();
+  if (version && VERSION_RE.test(version)) return { site_version_id: version };
+  const commit = String(env?.SHIPSITE_DEPLOY_COMMIT || env?.SHIPSITE_DEPLOYMENT_COMMIT || "").trim().toLowerCase();
   return COMMIT_RE.test(commit) ? { site_commit_sha: commit } : {};
 }
 
-function safeEventProps(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+// Browser-supplied props: keep short scalars, but build markers are first-party.
+// A page may echo the deployed build's site_version_id (validated against the
+// environment) but can never claim a commit sha or invent a version.
+function browserEventProps(env, value) {
+  const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const envVersion = String(env?.SHIPSITE_EVENT_VERSION || "").trim();
+  const versionTrusted = Boolean(envVersion && VERSION_RE.test(envVersion));
   const props = {};
-  for (const [key, item] of Object.entries(value)) {
+  for (const [key, item] of Object.entries(source)) {
     if (!/^[a-z][a-z0-9_]{0,39}$/.test(key)) continue;
+    if (key === "site_commit_sha") continue;
+    if (key === "site_version_id") {
+      if (versionTrusted && typeof item === "string" && item.trim() === envVersion) {
+        props.site_version_id = envVersion;
+      }
+      continue;
+    }
     if (typeof item === "string") props[key] = item.slice(0, 160);
     else if (typeof item === "number" && Number.isFinite(item)) props[key] = item;
     else if (typeof item === "boolean") props[key] = item;
@@ -668,14 +683,14 @@ async function writeSiteEvent(env, { name, path: eventPath, props, sid = "", ser
   if (!EVENT_NAME_RE.test(cleanName)) return { ok: false, error: "invalid_event_name" };
   if (SERVER_ONLY_EVENTS.has(cleanName)) return { ok: false, error: "server_only_event" };
   const cleanPath = String(eventPath || "/").slice(0, 500);
-  const cleanProps = safeEventProps(props);
+  const cleanProps = browserEventProps(env, props);
   if (server) {
     delete cleanProps.site_version_id;
     delete cleanProps.site_commit_sha;
     Object.assign(cleanProps, trustedBuildMarker(env));
   }
   const cleanSid = String(sid || "").slice(0, 64);
-  const id = randomEventId("evt");
+  const id = randomEventId(server ? "evs" : "evt");
   const occurredAt = new Date().toISOString();
   await env.DB.prepare(
     "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
