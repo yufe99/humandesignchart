@@ -18,7 +18,7 @@ FAQ_HEADINGS={"es":"Preguntas frecuentes","pt":"Perguntas frequentes","de":"Häu
 def add(path,title,desc,body,faq=None,lang="en",alternates=None):
     pages.append((path,title,desc,body,faq or [],lang,alternates or []))
 NAV=[("Chart","/"),("Relationships","/relationships/"),("Types","/types/"),("Profiles","/profiles/"),("Authority","/authorities/"),
-("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Matrix of Destiny","/matrix-of-destiny-calculator/"),("Arcana","/arcana-calculator/"),("Pricing","/pricing/")]
+("Centers","/centers/"),("Gates","/gates/"),("Channels","/channels/"),("Matrix of Destiny","/matrix-of-destiny-calculator/"),("Karmic Tail","/karmic-tail-calculator/"),("Arcana","/arcana-calculator/"),("Tarot Birth Card","/tarot-birth-card-calculator/"),("No Birth Time?","/unknown-birth-time/"),("Pricing","/pricing/")]
 PROMO_2027={
  "en":("✦ Free: Your 2027 Arcana — see what the year holds →","Close"),
  "es":("✦ Gratis: Tu arcano de 2027 — descubre qué te depara el año →","Cerrar"),
@@ -40,7 +40,7 @@ def promo_bar(path,lang2):
 def render(path,title,desc,body,faq,lang="en",alternates=None):
     canonical=BASE+path
     faq_html=""
-    schema={"@context":"https://schema.org","@type":"WebPage","name":title,"description":desc,"url":canonical}
+    schema={"@context":"https://schema.org","@type":"WebPage","name":title,"description":desc,"url":canonical,"inLanguage":lang}
     if faq:
         faq_html=f"<section class='card'><h2>{FAQ_HEADINGS.get((lang or 'en')[:2],'Frequently asked questions')}</h2>"+"".join(
             f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q,a in faq)+"</section>"
@@ -71,8 +71,8 @@ def render(path,title,desc,body,faq,lang="en",alternates=None):
     alt_html="".join(f'<link rel="alternate" hreflang="{hl}" href="{BASE}{u}">' for hl,u in (alternates or []))
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{canonical}">{alt_html}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>{esc(title)}</title><meta name="description" content="{esc(desc)}">{'<meta name="robots" content="noindex,follow">' if path in ("/account/","/404/") else ""}
+{'' if path=="/404/" else f'<link rel="canonical" href="{canonical}">'}{alt_html}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{BASE}/og-image.png"><meta property="og:image:alt" content="Free Human Design Chart Calculator — type, strategy, authority, profile">
@@ -85,8 +85,8 @@ def render(path,title,desc,body,faq,lang="en",alternates=None):
 {promo_bar(path,lang2)}<header><a class="brand" href="{brand_href}">Human Design Chart</a><nav>{nav}{switcher}<span id="auth-slot"></span></nav></header>
 <main>{body}{faq_html}</main>
 <footer><div class="cols">{footer_cols if footer_cols else """
-<div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a><a href="/matrix-of-destiny-calculator/">Matrix of Destiny calculator</a><a href="/matrix-of-destiny-chart/">Matrix chart explained</a><a href="/matrix-destiny-compatibility/">Matrix compatibility</a><a href="/destiny-matrix-reading/">Destiny Matrix reading</a><a href="/arcana-calculator/">Arcana calculator</a><a href="/2027-arcana-calculator/">2027 arcana calculator</a><a href="/what-is-my-arcana/">What is my arcana?</a><a href="/arcana-number-calculator/">Arcana number calculator</a><a href="/es/calculadora-de-arcanos/">Calculadora de arcanos (ES)</a><a href="/pt/calculadora-de-arcanos/">Calculadora de arcanos (PT)</a><a href="/es/matriz-del-destino/">Matriz del Destino (ES)</a><a href="/pt/matriz-do-destino/">Matriz do Destino (PT)</a><a href="/pricing/">Pricing</a></div>
-<div><b>Free guides</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a><a href="/how-to-read-human-design-chart/">How to read a chart</a><a href="/human-design-chart-explained/">Chart explained</a><a href="/human-design-type-test/">Type test</a><a href="/human-design-energy-types/">Energy types</a><a href="/celebrity-human-design-chart/">Celebrity charts</a><a href="/human-design-compatibility-chart/">Compatibility chart</a><a href="/gates/">64 Gates</a><a href="/channels/">36 Channels</a><a href="/library/">Library</a><a href="/blog/">Blog</a></div>
+<div><b>Tools</b><a href="/">Free chart calculator</a><a href="/relationships/">Relationship reports</a><a href="/parent-child/">Parent–Child</a><a href="/couple/">Couple</a><a href="/business-partner/">Business Partner</a><a href="/compatibility/">Compatibility</a><a href="/transits/">Transits today</a><a href="/no-email-generator/">No-email chart</a><a href="/unknown-birth-time/">Unknown birth time checker</a><a href="/matrix-of-destiny-calculator/">Matrix of Destiny calculator</a><a href="/matrix-of-destiny-chart/">Matrix chart explained</a><a href="/matrix-destiny-compatibility/">Matrix compatibility</a><a href="/destiny-matrix-reading/">Destiny Matrix reading</a><a href="/arcana-calculator/">Arcana calculator</a><a href="/2027-arcana-calculator/">2027 arcana calculator</a><a href="/what-is-my-arcana/">What is my arcana?</a><a href="/arcana-number-calculator/">Arcana number calculator</a><a href="/es/calculadora-de-arcanos/">Calculadora de arcanos (ES)</a><a href="/pt/calculadora-de-arcanos/">Calculadora de arcanos (PT)</a><a href="/es/matriz-del-destino/">Matriz del Destino (ES)</a><a href="/pt/matriz-do-destino/">Matriz do Destino (PT)</a><a href="/pricing/">Pricing</a></div>
+<div><b>Free guides</b><a href="/what-is-human-design/">What is Human Design?</a><a href="/types/">Types</a><a href="/profiles/">Profiles</a><a href="/authorities/">Inner authority</a><a href="/centers/">Centers</a><a href="/how-to-read-human-design-chart/">How to read a chart</a><a href="/human-design-chart-explained/">Chart explained</a><a href="/human-design-type-test/">Type test</a><a href="/human-design-energy-types/">Energy types</a><a href="/celebrity-human-design-chart/">Celebrity charts</a><a href="/human-design-compatibility-chart/">Compatibility chart</a><a href="/gates/">64 Gates</a><a href="/channels/">36 Channels</a><a href="/library/">Library</a><a href="/career-blueprint/">Career by type</a><a href="/compare/mbti/">Human Design vs MBTI</a><a href="/compare/astrology/">Human Design vs Astrology</a><a href="/tarot-birth-card-calculator/">Tarot birth card calculator</a><a href="/2027-tarot-card-of-the-year/">2027 tarot card of the year</a><a href="/rave-new-year-2027/">Rave New Year 2027</a><a href="/blog/">Blog</a></div>
 <div><b>About</b><a href="/about/">About &amp; method</a><a href="/contact/">Contact</a><a href="/account/">Account</a><a href="/refund/">Refund Policy</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></div>
 """}</div>
 <p class="lang-links"><a href="/">English</a> · <a href="/es/">Español</a> · <a href="/pt/">Português</a> · <a href="/de/">Deutsch</a> · <a href="/fr/">Français</a> · <a href="/it/">Italiano</a> · <a href="/nl/">Nederlands</a> · <a href="/pl/">Polski</a></p>
@@ -117,8 +117,8 @@ REL_CARDS="""<div class="rel-grid">
 </div>"""
 # HOME
 type_cards="".join(f'<a class="tile" href="/types/{k}/"><b>{esc(v["name"])}</b><span>{esc(v["share"])} · {esc(v["strategy"])}</span></a>' for k,v in TYPES.items())
-add("/","Free Human Design Chart Calculator — No Email, Instant Bodygraph",
- "Free Human Design chart calculator: type, strategy, inner authority, profile, defined centers, channels and gates. No email, no sign-up, calculated in your browser.",
+add("/","Free Human Design Chart Calculator — No Email Needed",
+ "Free Human Design chart calculator: type, strategy, authority, profile, centers, channels and gates. No email or sign-up — calculated in your browser.",
  f"""<section class="hero"><div class="hero-copy">
 <p class="eyebrow">Free · No email · Instant bodygraph</p>
 <h1>Free Human Design<br>Chart Calculator</h1>
@@ -130,10 +130,49 @@ add("/","Free Human Design Chart Calculator — No Email, Instant Bodygraph",
 {REL_CARDS}
 <p class="rel-note">Free preview shows your electromagnetic, compromise and dominance channels — no email, no account. Full report $9.90 each · Pro includes unlimited reports.</p></section>
 <section class="card"><h2>What you get, free</h2><p>Your <a href="/types/">type</a> and strategy, <a href="/authorities/">inner authority</a>, <a href="/profiles/">profile</a>, definition, all nine <a href="/centers/">centers</a> (defined or open), every defined <a href="/channels/">channel</a>, and your 26 personality and design <a href="/gates/">gate</a> activations. Most calculators hide half of this behind an email form; here the whole chart is the free product, and paid plans only add interpretation.</p></section>
-<section><h2>The five Human Design types</h2><div class="grid">{type_cards}</div></section>
-<section class="card"><h2>New to Human Design?</h2><p>Start with <a href="/what-is-human-design/">what Human Design is</a>, then read <a href="/how-to-read-human-design-chart/">how to read your chart</a> in the right order: type first, authority second, profile third, details last. Comparing two charts? Use the free <a href="/compatibility/">compatibility tool</a>.</p></section>""",
+<section><h2>The five Human Design types</h2><div class="grid">{type_cards}</div>
+<p>Your type is the first thing a human design chart reveals, and for many people it is the moment something clicks: the tiredness that was never laziness, the waiting that was never passivity, the urge to start things that was never impatience. Type is set by which centers are defined — above all whether the Sacral center is defined, and whether a motor connects to the Throat. Each type comes with a strategy, a practical way of engaging with work, love and invitations so that life meets less resistance, and a signature feeling that tells you it is working: satisfaction, peace, success or surprise. The opposite feeling — frustration, anger, bitterness, disappointment — is not a character flaw; it is feedback that you are pushing against your own wiring. Read your type below, then check it against your own chart rather than a quiz result.</p>
+<h3>Generator human design chart: strategy to respond</h3>
+<p><a href="/types/generator/">Generators</a> have a defined Sacral center and sustainable life-force energy — when the work is right. Their strategy is to respond: wait for something real to react to, then let the sacral yes or no decide before the mind writes a pros-and-cons list. A Generator who commits from mental pressure instead of sacral response usually ends up exhausted in a job, project or relationship that looked correct on paper. Satisfaction is the tell; chronic frustration usually means energy is being spent on the wrong thing, not that more effort is needed.</p>
+<h3>Manifesting Generator chart: respond, then move fast</h3>
+<p><a href="/types/manifesting-generator/">Manifesting Generators</a> share the sacral engine but also have a motor connected to the Throat, so once they respond they can move quickly and skip steps others cannot. The trap is speed without response: initiating from impatience, then having to backtrack. If you are torn between Generator and Manifesting Generator, the difference is wiring, not personality — our <a href="/human-design-type-test/">type test</a> and <a href="/human-design-energy-types/">energy types guide</a> walk through how to tell them apart in a real bodygraph.</p>
+<h3>Projector human design chart: wait for recognition</h3>
+<p><a href="/types/projector/">Projectors</a> have no defined Sacral and are designed to guide energy rather than supply it. Their strategy is to wait for recognition and invitation before sharing guidance, especially in work and love. That waiting is not doing nothing; it is studying systems, being visible for what you see, and letting the right people ask. Projectors who push unsolicited advice often meet resistance and bitterness, while recognised Projectors become the person everyone quietly consults before deciding.</p>
+<h3>Manifestor chart: inform before you initiate</h3>
+<p><a href="/types/manifestor/">Manifestors</a> are the initiators: a motor reaches the Throat without sacral definition, so they can start things without waiting for a response or an invitation. Their strategy is to inform the people affected before acting. Informing is not asking permission — it removes the resistance and suspicion that otherwise gathers around a Manifestor's closed, impactful aura. Peace, not applause, is the signature that the informing worked.</p>
+<h3>Reflector chart: wait a full lunar cycle</h3>
+<p><a href="/types/reflector/">Reflectors</a>, about one percent of people, have all nine centers open and sample the health of their environment like a mirror. Their strategy for major decisions is to wait through a lunar cycle, roughly 28 days, talking it through in different places and moods before committing. Surprise is the signature; a Reflector who feels chronically disappointed usually needs a different environment before they need a different self.</p></section>
+<section class="card"><h2>How to read your human design chart in the right order</h2>
+<p>A bodygraph can look overwhelming — nine shapes, dozens of numbers, red and black columns — so order matters more than detail. Start with <a href="/types/">type and strategy</a>: how your energy is meant to engage. Next, <a href="/authorities/">inner authority</a>: how you are meant to decide, which changes daily life more than any single gate. Third, <a href="/profiles/">profile</a>: how you learn and the role other people keep casting you in. Only then look at <a href="/centers/">defined and open centers</a>, where conditioning lives, and finally at <a href="/channels/">channels</a> and <a href="/gates/">gates</a> for your specific themes. People who start with gates collect trivia about themselves; people who start with strategy and authority get an experiment they can actually run for a month. Our step-by-step <a href="/how-to-read-human-design-chart/">chart reading guide</a> and <a href="/human-design-chart-explained/">chart explained</a> page follow exactly that order, and <a href="/what-is-human-design/">what Human Design is</a> covers where the system came from if you want the background first.</p>
+<h3>Personality and design: the black and red sides</h3>
+<p>Every human design chart is calculated twice. The personality side uses planetary positions at your birth moment; the design side uses positions from about 88 degrees of solar arc earlier, roughly three months before birth. Black activations tend to feel conscious and familiar — traits you would claim as yours. Red activations run underneath: other people often spot them in you before you do, which is why a partner or parent sometimes recognises your chart faster than you do. Neither side is the real you; the tension and cooperation between them is the chart.</p>
+<h3>Definition: single, split, triple and quadruple</h3>
+<p>Definition describes how your defined centers connect. Single definition means all defined centers link into one circuit, so processing feels self-contained. Split definition means two separate areas that look for a bridge — often another person or a transit — which can explain why you think more clearly around certain people. Triple and quadruple splits need variety and movement between groups rather than one person to complete them. Definition is context, not rank: no split is broken, and no single definition is more whole.</p></section>
+<section class="card"><h2>Human Design profiles: the 12 line combinations</h2>
+<p>Your profile comes from the lines of your personality and design Suns — two numbers such as 1/3, 2/4 or 5/1 — and it describes how you learn, how you relate, and the costume other people see before they know you. Line 1 investigates until it feels secure; line 2 needs solitude and gets called out for natural talent; line 3 learns by trial, error and bumping into life; line 4 works through friendship and networks; line 5 carries projections and practical, universalising solutions; line 6 lives in three phases, from experimenter to role model. So a <a href="/profiles/1-3/">1/3 profile</a> researches deeply and then tests everything personally, a <a href="/profiles/2-4/">2/4</a> recharges alone but is found through community, a <a href="/profiles/3-5/">3/5</a> turns mistakes into advice others can use, a <a href="/profiles/4-6/">4/6</a> influences through close bonds while maturing into an example, a <a href="/profiles/5-1/">5/1</a> is expected to solve problems and needs a solid foundation before it can, and a <a href="/profiles/6-2/">6/2</a> withdraws to observe before stepping forward as a role model. Browse <a href="/profiles/">all 12 profiles</a> once your chart shows yours — profile explains why two people with the same type can live it so differently.</p></section>
+<section class="card"><h2>Inner authority: how your chart says to decide</h2>
+<p>If type is the engine, authority is the steering. It is determined by which centers are defined, in a fixed priority order, and it replaces the idea that good decisions come from thinking harder. Most people arrive here after years of deciding from pressure, guilt or other people's urgency; authority gives a slower, more personal signal to trust instead.</p>
+<h3>Emotional authority: no truth in the now</h3>
+<p>With a defined Solar Plexus, <a href="/authorities/emotional/">emotional authority</a> means riding the wave: the same decision feels different at the top, middle and bottom of your mood, and clarity arrives over time rather than in the moment. Sleeping on big decisions is not indecision here — it is the method.</p>
+<h3>Sacral and splenic authority: body signals in the moment</h3>
+<p><a href="/authorities/sacral/">Sacral authority</a> answers in the now with a gut yes or no to a specific question, best heard as a sound or a pull of energy rather than a sentence. <a href="/authorities/splenic/">Splenic authority</a> is quieter: a one-time intuitive hit about health, safety and timing that rarely repeats itself, so it rewards people who act on the first whisper instead of demanding proof.</p>
+<h3>Ego, self-projected, mental and lunar authority</h3>
+<p><a href="/authorities/ego/">Ego authority</a> decides from willpower and what the heart genuinely wants to commit to. <a href="/authorities/self-projected/">Self-projected authority</a> hears truth by talking it out and listening to its own voice. <a href="/authorities/mental/">Mental authority</a> has no inner signal and decides by environment and sounding boards over time, while <a href="/authorities/lunar/">lunar authority</a> belongs to Reflectors and uses the 28-day cycle. See <a href="/authorities/">all seven authorities</a> side by side.</p></section>
+<section class="card"><h2>Centers, channels and gates: where conditioning hides</h2>
+<p>The nine <a href="/centers/">centers</a> — Head, Ajna, Throat, G, Heart, Solar Plexus, Sacral, Spleen and Root — are coloured in when a complete <a href="/channels/">channel</a> connects them. Defined centers are consistent in you; open centers take in and amplify other people, which is both a gift for reading a room and the place where you absorb pressure that is not yours: an open Head trying to answer everyone else's questions, an open Heart trying to prove its worth, an open Root rushing to be free of stress. The 64 <a href="/gates/">gates</a>, drawn from the I Ching hexagrams, are the specific themes inside each center; a gate without its partner is a hanging gate, a consistent trait that looks for completion in other people — one reason certain partners feel magnetic. Read gates last and lightly: they flavour the chart, but strategy and authority run it.</p></section>
+<section class="card"><h2>Unknown birth time? Do not just guess noon</h2>
+<p>The most common reason a human design chart feels wrong is not the system — it is an approximate birth time. Exact time matters most near gate and line boundaries: an hour either way can move a Sun line, change a profile, or occasionally flip a type or authority, while on other days the whole day produces the same chart. Guessing noon hides which situation you are in. Our <a href="/unknown-birth-time/">unknown birth time checker</a> scans your entire birth day every ten minutes and shows whether your type, profile and authority hold across all of it, or change at a specific hour — so you know what you can trust, what to verify against a birth certificate or hospital record, and which questions to ask family. The same care applies to timezone: if you were born during daylight saving time, choose the offset that was actually in effect, because a one-hour error is still an error even when the date is right.</p></section>
+<section class="card"><h2>Free chart, paid interpretation: what actually costs money</h2>
+<p>The full human design chart on this page is free — type, strategy, authority, profile, definition, centers, channels and all 26 activations — with no email wall and nothing uploaded, because the calculation runs in your browser. Money only enters when you want written interpretation of how the pieces combine: a single full report is $9.90 one-time, or Pro is $6.99/month or $49/year for unlimited reports while active, including the <a href="/parent-child/">parent–child</a>, <a href="/couple/">couple</a> and <a href="/business-partner/">business partner</a> relationship reports. Comparing two people first? The free <a href="/compatibility/">compatibility calculator</a> and <a href="/human-design-compatibility-chart/">compatibility chart guide</a> show electromagnetic, compromise and dominance channels before you spend anything. Full details are on the <a href="/pricing/">pricing page</a>, and curious readers can also see <a href="/celebrity-human-design-chart/">celebrity charts</a> or compare systems in <a href="/compare/mbti/">Human Design vs MBTI</a> and <a href="/compare/astrology/">Human Design vs astrology</a>.</p>
+<p>New to all of this? Start with <a href="/what-is-human-design/">what Human Design is</a>, run your chart above, then read <a href="/how-to-read-human-design-chart/">how to read it</a> in order: type first, authority second, profile third, details last. Treat the first month as an experiment, not a verdict — notice where following your strategy costs less energy, and where ignoring it reliably costs more. That lived evidence matters more than any label on the page.</p></section>""",
  [("Is this Human Design chart really free?","Yes. The full chart — type, authority, profile, centers, channels and gates — is free with no email or account. Paid plans add written interpretation, saved charts and transit tracking."),
-  ("Do I need my exact birth time?","Exact time matters most near gate boundaries. If you do not know it, tick the box and we use noon; your type is usually stable across a day, but profile lines and some gates can shift."),
+  ("What do I need to calculate my Human Design chart?","Your birth date, birth time and birth place timezone. The date sets the planetary positions, the time fine-tunes gate and line boundaries, and the timezone converts local time to the universal time the calculation uses."),
+  ("Do I need my exact birth time?","Exact time matters most near gate boundaries. If you do not know it, do not just guess noon: our unknown birth time checker scans your whole birth day every 10 minutes and shows whether your type, profile and authority actually hold across it, or flip at a specific hour."),
+  ("What if I was born during daylight saving time?","Pick the UTC offset that was in effect when you were born — for example New York in summer is UTC-4, not UTC-5. A one-hour offset error can shift activations near a boundary even when your birth time is exact."),
+  ("How is a Human Design chart calculated?","Planetary positions at your birth (personality) and about 88 degrees of solar arc earlier (design) are mapped onto 64 gates in nine centers. Completed channels define centers, and the pattern of defined centers sets your type, strategy and inner authority."),
+  ("What is the difference between type, profile and authority?","Type and strategy describe how your energy engages with life, profile describes how you learn and the role you play, and inner authority describes how you make decisions. Read them in that order before gates and channels."),
+  ("Can my Human Design type change over time?","No. Type, profile and authority are fixed by your birth data. What changes is how conditioned or deconditioned you are in living them, plus transits that temporarily activate other gates."),
+  ("How much does a full report cost?","A single full report is $9.90 one-time with no auto-renewal. Pro is $6.99/month or $49/year for unlimited full reports while your plan is active. The chart itself and relationship previews stay free."),
   ("Is my birth data stored?","No. The calculation runs entirely in your browser; nothing is sent to a server.")])
 # WHAT IS / READING
 add("/what-is-human-design/","What Is Human Design? A Plain-English Guide",
@@ -165,13 +204,13 @@ add("/chart-reading/","Human Design Chart Reading: How to Read Your Bodygraph",
   ("How much does a Human Design chart reading cost?","Charts are free here. Written reports on the market run about $10–$50; our plans are listed on the pricing page.")])
 # TYPES
 add("/types/","Human Design Types: Generator, Projector, Manifestor & More",
- "The five Human Design types explained — Generator, Manifesting Generator, Manifestor, Projector and Reflector — with strategy, signature and share of population.",
+ "The five Human Design types — Generator, Manifesting Generator, Manifestor, Projector, Reflector — strategy, signature and share of population.",
  "<h1>Human Design Types</h1><p class='lede'>Your type is set by which centers are defined. It gives you a strategy: the way you are designed to engage with life.</p><div class='grid'>"+type_cards+"</div><p><a class='cta' href='/human-design-type-test/'>Take the free type test</a> · <a href='/human-design-energy-types/'>Energy types explained</a></p>",
  [("What are the 5 Human Design types?","Generator, Manifesting Generator, Manifestor, Projector and Reflector."),
   ("Which Human Design type is rarest?","The Reflector, about 1% of people, with all nine centers open.")])
 for k,v in TYPES.items():
-    add(f"/types/{k}/",f"Human Design {v['name']}: Strategy, Strengths & Not-Self Theme",
-     f"The {v['name']} in Human Design: {v['share']} of people, strategy to {v['strategy'].lower()}, signature of {v['signature'].lower()}. Strengths, pitfalls, work and relationships.",
+    add(f"/types/{k}/",f"Human Design {v['name']}: Strategy & Strengths",
+     f"{v['name']} ({v['share'].lower()}): strategy {v['strategy'].lower()}, signature {v['signature'].lower()}. Strengths, pitfalls, work, relationships.",
      f"""<h1>Human Design {esc(v['name'])}</h1><p class="lede">{esc(v['summary'])}</p>
 <div class="facts"><div><b>Share</b>{esc(v['share'])}</div><div><b>Strategy</b>{esc(v['strategy'])}</div>
 <div><b>Signature</b>{esc(v['signature'])}</div><div><b>Not-self</b>{esc(v['not_self'])}</div><div><b>Aura</b>{esc(v['aura'])}</div></div>
@@ -201,10 +240,10 @@ add("/authorities/","Human Design Inner Authority: All 7 Decision Styles",
  [("What is inner authority in Human Design?","The center that gives your most reliable decisions, determined by your defined centers in priority order."),
   ("Which authority is most common?","Emotional authority, in roughly half of all charts.")])
 for k,v in AUTHORITIES.items():
-    add(f"/authorities/{k}/",f"{v['name']} Authority in Human Design: How to Decide",
-     f"How {v['name'].lower()} authority works in Human Design: the decision process step by step, and the mistakes to avoid.",
-     f"""<h1>{esc(v['name'])} Authority</h1><p class="lede">{esc(v['summary'])}</p>
-<section class="card"><h2>How to decide with {esc(v['name'].lower())} authority</h2><ol>{''.join(f'<li>{esc(s)}</li>' for s in v['how'])}</ol>
+    add(f"/authorities/{k}/",f"{v['name']} in Human Design: How to Decide",
+     f"How {v['name'].lower()} works in Human Design: the decision process step by step, and the mistakes to avoid.",
+     f"""<h1>{esc(v['name'])}</h1><p class="lede">{esc(v['summary'])}</p>
+<section class="card"><h2>How to decide with {esc(v['name'].lower())}</h2><ol>{''.join(f'<li>{esc(s)}</li>' for s in v['how'])}</ol>
 <h2>Common mistakes</h2><ul>{''.join(f'<li>{esc(s)}</li>' for s in v['pitfalls'])}</ul></section>
 <p><a class="cta" href="/">Find your authority — free</a> · <a href="/authorities/">All authorities</a></p>""",v['faq'])
 # CENTERS
@@ -216,13 +255,13 @@ add("/centers/","Human Design Centers: The 9 Energy Centers Explained",
   ("What does an open center mean?","An undefined center where you absorb and amplify others, and where you are most conditionable.")])
 for k,v in CENTERS.items():
     gates=" ".join(f'<a href="/gates/{g}/">Gate {g} {esc(GATES[g]["name"])}</a>' for g in CENTER_GATES[k])
-    add(f"/centers/{k}/",f"{v['name']} Center in Human Design: Defined vs Open",
-     f"The {v['name']} center ({v['theme'].lower()}) in Human Design: what defined and open mean, its gates, and its not-self question.",
-     f"""<h1>{esc(v['name'])} Center</h1><p class="lede">Theme: {esc(v['theme'])}.</p>
+    add(f"/centers/{k}/",f"{v['name']} in Human Design: Defined vs Open",
+     f"The {v['name']} ({v['theme'].lower()}) in Human Design: what defined and open mean, its gates, and its not-self question.",
+     f"""<h1>{esc(v['name'])}</h1><p class="lede">Theme: {esc(v['theme'])}.</p>
 <section class="card"><h2>When defined</h2><p>{esc(v['defined'])}</p>
 <h2>When open / undefined</h2><p>{esc(v['undefined'])}</p>
 <p><b>Not-self question:</b> {esc(v['question'])}</p></section>
-<section class="card"><h2>Gates in the {esc(v['name'])} center</h2><p class="links">{gates}</p></section>
+<section class="card"><h2>Gates in the {esc(v['name'])}</h2><p class="links">{gates}</p></section>
 <p><a class="cta" href="/">See your chart — free</a> · <a href="/centers/">All centers</a></p>""",v['faq'])
 # GATES
 gate_cards="".join(f'<a class="tile" href="/gates/{g}/"><b>Gate {g}</b><span>{esc(GATES[g]["name"])} · {esc(CENTER_NAME[GATE_CENTER[g]])}</span></a>' for g in range(1,65))
@@ -244,8 +283,8 @@ for g in range(1,65):
     same_center=" ".join(f'<a href="/gates/{o}/">Gate {o} {esc(GATES[o]["name"])}</a>' for o in CENTER_GATES[c] if o!=g)
     prev_g, next_g = (64 if g==1 else g-1), (1 if g==64 else g+1)
     motor_note=(" Because the "+CENTER_NAME[c]+" is a motor center, this gate carries drive and energy, not just awareness — it pushes toward action and can fuel manifestation when it connects to the Throat.") if c in MOTORS else ""
-    add(f"/gates/{g}/",f"Gate {g} {v['name']} in Human Design — Meaning, Lines, Gift & Shadow",
-     f"Gate {g} ({v['name']}) in the {CENTER_NAME[c]}: meaning, all six lines, gift, shadow, its channel with {partner_txt}, and how it behaves hanging vs defined.",
+    add(f"/gates/{g}/",(f"Human Design Gate {g}: {v['name']} — Meaning & Lines" if len(v['name'])<=22 else f"Human Design Gate {g}: {v['name']}"),
+     f"Gate {g} ({v['name']}) in the {CENTER_NAME[c]}: meaning, six lines, gift, shadow, channel partner {partner_txt if len(partners)==1 else ', '.join('Gate '+str(o) for o in partners)}, hanging vs defined.",
      f"""<h1>Gate {g}: {esc(v['name'])}</h1><p class="lede">{esc(v['theme'])}</p>
 <div class="facts"><div><b>Center</b><a href="/centers/{c}/">{esc(CENTER_NAME[c])}</a></div>
 <div><b>Gift</b>{esc(v['gift'])}</div><div><b>Shadow</b>{esc(v['shadow'])}</div>
@@ -254,7 +293,7 @@ for g in range(1,65):
 <h2>When Gate {g} is blocked or conditioned</h2><p>{esc(blocked)} The shadow side of this gate is {esc(v['shadow'].lower())} — it usually appears when you try to force the theme instead of letting your strategy and authority set the timing.</p>
 <p><b>A small practice:</b> {esc(practice)}</p>
 <p><b>The question Gate {g} asks:</b> {esc(v['question'])}</p></section>
-<section class="card"><h2>Gate {g} in the {esc(CENTER_NAME[c])} center</h2>
+<section class="card"><h2>Gate {g} in the {esc(CENTER_NAME[c])}</h2>
 <p>Gate {g} sits in the <a href="/centers/{c}/">{esc(CENTER_NAME[c])}</a>, the center of {esc(CENTERS[c]['theme'].lower())}. That placement colours everything above: {esc(v['name'].lower())} here is not a free-floating trait but one specific way the {esc(CENTER_NAME[c])} does its job.{motor_note}</p>
 <p>{esc(CENTERS[c]['defined'])}</p>
 <p>When the {esc(CENTER_NAME[c])} is open in your chart but Gate {g} is activated, the theme is still consistently yours — a hanging gate in an open center is one of the most recognisable features of a chart — while the rest of the center stays variable and amplifies other people. {esc(CENTERS[c]['undefined'])}</p>
@@ -267,7 +306,7 @@ for g in range(1,65):
 <h2>Channel</h2><ul>{chans}</ul></section>
 <p><a class="cta" href="/">See if Gate {g} is in your chart — free</a> · <a href="/gates/">All 64 gates</a> · <a href="/gates/{prev_g}/">← Gate {prev_g} {esc(GATES[prev_g]['name'])}</a> · <a href="/gates/{next_g}/">Gate {next_g} {esc(GATES[next_g]['name'])} →</a></p>""",
      [(f"What does Gate {g} mean in Human Design?",v['theme']+" "+everyday),
-      (f"Which center is Gate {g} in?",f"Gate {g} sits in the {CENTER_NAME[c]} center, the center of {CENTERS[c]['theme'].lower()}. Its channel partner is {partner_txt}."),
+      (f"Which center is Gate {g} in?",f"Gate {g} sits in the {CENTER_NAME[c]}, the center of {CENTERS[c]['theme'].lower()}. Its channel partner is {partner_txt}."),
       (f"What is the gift and shadow of Gate {g}?",f"Gift: {v['gift']}. Shadow: {v['shadow']}."),
       (f"What if I have Gate {g} but not its channel partner?",f"Then Gate {g} is a hanging gate: the theme of {v['name'].lower()} is consistent in you and looks for {partner_txt} in other people and transits to complete the channel.")])
 # CHANNELS
@@ -289,14 +328,14 @@ for (a,b),v in sorted(CHANNELS.items()):
         else:
             throat_note=f"<p>This channel gives the {esc(CENTER_NAME[other])} a voice through the Throat: what is processed there can be expressed consistently, in the style of the two gates, rather than only when someone else defines the Throat.</p>"
     sacral_note="<p>Because one end is the Sacral center, a defined "+f"{a}–{b}"+f" channel means Sacral definition — Generator or Manifesting Generator mechanics, with the strategy to respond before committing energy.</p>" if "sacral" in (ca,cb) else ""
-    add(f"/channels/{a}-{b}/",f"Channel {a}–{b} {v['name']} in Human Design — Meaning & Circuit",
-     f"The {a}–{b} channel ({v['name']}, {circuit} circuit) connecting {CENTER_NAME[ca]} and {CENTER_NAME[cb]}: meaning, both gates, defined vs electromagnetic, and how it shows up daily.",
+    add(f"/channels/{a}-{b}/",f"Channel {a}–{b} {v['name']} — Human Design Meaning",
+     f"Channel {a}–{b} ({v['name']}, {circuit} circuit) connects {CENTER_NAME[ca]} and {CENTER_NAME[cb]}: meaning, both gates, defined vs electromagnetic.",
      f"""<h1>Channel {a}–{b}: {esc(v['name'])}</h1><p class="lede">{esc(v['theme'])}</p>
 <div class="facts"><div><b>Connects</b><a href="/centers/{ca}/">{esc(CENTER_NAME[ca])}</a> → <a href="/centers/{cb}/">{esc(CENTER_NAME[cb])}</a></div>
 <div><b>Circuit</b>{esc(circuit)}</div><div><b>Gates</b>{a} {esc(GATES[a]['name'])} · {b} {esc(GATES[b]['name'])}</div></div>
 <section class="card"><h2>How the two gates work together</h2><ul>
-<li><a href="/gates/{a}/">Gate {a} {esc(GATES[a]['name'])}</a> — {esc(CENTER_NAME[ca])} center. {esc(GATES[a]['theme'])} Its gift is {esc(GATES[a]['gift'].lower())}; its shadow is {esc(GATES[a]['shadow'].lower())}.</li>
-<li><a href="/gates/{b}/">Gate {b} {esc(GATES[b]['name'])}</a> — {esc(CENTER_NAME[cb])} center. {esc(GATES[b]['theme'])} Its gift is {esc(GATES[b]['gift'].lower())}; its shadow is {esc(GATES[b]['shadow'].lower())}.</li></ul>
+<li><a href="/gates/{a}/">Gate {a} {esc(GATES[a]['name'])}</a> — {esc(CENTER_NAME[ca])}. {esc(GATES[a]['theme'])} Its gift is {esc(GATES[a]['gift'].lower())}; its shadow is {esc(GATES[a]['shadow'].lower())}.</li>
+<li><a href="/gates/{b}/">Gate {b} {esc(GATES[b]['name'])}</a> — {esc(CENTER_NAME[cb])}. {esc(GATES[b]['theme'])} Its gift is {esc(GATES[b]['gift'].lower())}; its shadow is {esc(GATES[b]['shadow'].lower())}.</li></ul>
 <p>Neither gate alone does what the channel does. Gate {a} brings {esc(GATES[a]['gift'].lower())} from the {esc(CENTER_NAME[ca])}; Gate {b} answers with {esc(GATES[b]['gift'].lower())} from the {esc(CENTER_NAME[cb])}. Wired together, the theme of {esc(v['name'].lower())} runs as one consistent circuit instead of two separate hungers looking for completion.</p>
 {throat_note}{sacral_note}</section>
 <section class="card"><h2>Channel {a}–{b} in everyday life</h2>
@@ -309,7 +348,7 @@ for (a,b),v in sorted(CHANNELS.items()):
 <p><b>Defined in your chart:</b> both gates are activated (by any planets, personality or design), so {esc(v['name'].lower())} is a reliable part of your operating system. <b>One gate only:</b> you carry a hanging gate — Gate {a} without Gate {b}, or the reverse — and the theme looks for completion in other people. <b>Electromagnetic in a relationship:</b> you hold one gate and the other person holds the partner gate, so channel {a}–{b} switches on only when you are together; that is one of the strongest attraction-and-friction signatures in a <a href="/compatibility/">compatibility chart</a>. <b>Compromise:</b> one person has the full channel and the other only one gate, so the second person bends around a theme that is fixed in the first.</p></section>
 <p><a class="cta" href="/">See your channels — free</a> · <a href="/channels/">All 36 channels</a> · <a href="/gates/{a}/">Gate {a}</a> · <a href="/gates/{b}/">Gate {b}</a></p>""",
      [(f"What is the {a}–{b} channel in Human Design?",v['theme']),
-      (f"Which centers does channel {a}–{b} connect?",f"It connects the {CENTER_NAME[ca]} center (Gate {a} {GATES[a]['name']}) and the {CENTER_NAME[cb]} center (Gate {b} {GATES[b]['name']}), in the {circuit} circuit."),
+      (f"Which centers does channel {a}–{b} connect?",f"It connects the {CENTER_NAME[ca]} (Gate {a} {GATES[a]['name']}) and the {CENTER_NAME[cb]} (Gate {b} {GATES[b]['name']}), in the {circuit} circuit."),
       (f"What if I only have one gate of the {a}–{b} channel?",f"Then that gate is a hanging gate: its theme is consistent in you and looks for the partner gate in other people and transits. In a relationship where each person holds one gate, {a}–{b} becomes an electromagnetic channel.")])
 # COMPATIBILITY
 add("/compatibility/","Human Design Compatibility Calculator — Free, No Email",
@@ -349,8 +388,8 @@ def locked(title,items,kind="personal"):
 <div class="buy-box"><p class="price">$9.90 <span>one-time, this report only · no auto-renewal</span></p>
 <button data-buy="report" data-kind="{kind}">Unlock this report — $9.90</button>
 <p class="fine">Or get <b>unlimited full reports</b> with Pro: $6.99/month or $49/year (best value) — cheaper than a second single report. <a href="/pricing/">Compare plans</a>. <span data-pay-note></span></p></div></section>"""
-add("/relationships/","Human Design Relationship Reports — Parent–Child, Couple & Business",
- "Human Design relationship synastry: parent–child, couple and business partner reports. Free preview of electromagnetic, compromise and dominance channels; full report $9.90.",
+add("/relationships/","Human Design Relationship Reports — Couple & Family",
+ "Human Design relationship synastry: parent–child, couple and business reports. Free connection preview; full report $9.90.",
  f"""<section class="hero hero-small"><div class="hero-copy"><p class="eyebrow">Relationship Synastry</p>
 <h1>How Do Your<br>Charts Connect?</h1>
 <p class="lede">Two charts together create a third dynamic. Pick your relationship, run the free preview, then unlock the full written report for $9.90.</p></div></section>
@@ -360,7 +399,7 @@ add("/relationships/","Human Design Relationship Reports — Parent–Child, Cou
  [("How much is a relationship report?","$9.90 one-time per report, or included in the Yearly plan ($49/year). You sign in with Google, pay once, and the report unlocks on your account."),
   ("What is Human Design synastry?","Comparing two bodygraphs to see electromagnetic, compromise, dominance and companionship themes between two people.")])
 REL_PAGES=[
- ("/parent-child/","Parent–Child Connection","Parent–Child Human Design Report — Understand Your Child by Design",
+ ("/parent-child/","Parent–Child Connection","Parent–Child Human Design Report — Free Preview",
   "Parent–child Human Design synastry: free preview of how your charts connect, plus a $9.90 full report on guidance, discipline, learning and emotional needs.",
   "Parent","Child","See our connection — free preview",
   "Why your child melts down, resists, or needs to be asked instead of told is often written in the gap between your two designs.",
@@ -370,7 +409,7 @@ REL_PAGES=[
    "Emotional & energy needs: sleep, food, environment and how your child recharges",
    "Learning style by profile, and school/homework guidance that fits it",
    "A one-page do / don't sheet for daily parenting"]),
- ("/couple/","Romantic Resonance","Couple Human Design Compatibility Report — Romantic Resonance",
+ ("/couple/","Romantic Resonance","Couple Human Design Compatibility Report — Free",
   "Couple Human Design compatibility: free preview of electromagnetic, compromise and dominance channels, plus a $9.90 full relationship report.",
   "Partner A","Partner B","See our resonance — free preview",
   "Attraction in Human Design is mechanical: hanging gates looking for their other half. See exactly where you complete — and condition — each other.",
@@ -380,7 +419,7 @@ REL_PAGES=[
    "Decision-making as a couple: combining two authorities without gridlock",
    "Intimacy, communication and conflict-repair guidance by type pairing",
    "A one-page do / don't sheet for your relationship"]),
- ("/business-partner/","Business Synergy","Business Partner Human Design Report — Roles, Decisions & Money",
+ ("/business-partner/","Business Synergy","Business Partner Human Design Report — Roles & Money",
   "Business partner Human Design synastry: free preview of connection themes, plus a $9.90 full report on role fit, decision rights and money channels.",
   "Partner A","Partner B","See our synergy — free preview",
   "Most partnerships fail on role confusion, not effort. See who is designed to decide, sell, build and hold the money — before you sign anything.",
@@ -404,7 +443,7 @@ for path,tag,title,desc,a_label,b_label,cta,intro,items in REL_PAGES:
 
 # PRICING
 add("/pricing/","Pricing — Free Chart, $9.90 Reports, Pro $6.99/mo or $49/yr",
- "Free full Human Design chart and previews. One full report $9.90 one-time; Pro $6.99/month or $49/year best value for unlimited full reports. Google sign-in, cancel anytime.",
+ "Free chart and previews. One full report $9.90 one-time; Pro $6.99/month or $49/year for unlimited reports. Cancel anytime.",
  f"""<h1>Pricing</h1><p class="lede">The chart and previews are free, complete, and stay free. You only pay for written interpretation — and there are exactly two ways to buy it, so there is no contradiction:</p>
 <section class="card"><h2>One report, or unlimited?</h2>
 <p><b>Single report — $9.90 one-time.</b> Unlocks one full report (parent–child, couple, business partner, or your personal report) on your account. No subscription, no auto-renewal, nothing to cancel.</p>
@@ -447,11 +486,75 @@ add("/library/","Human Design Library — Types, Profiles, Gates & Channels",
  f"""<h1>Human Design Library</h1><div class="grid">
 <a class="tile" href="/types/"><b>5 Types</b></a><a class="tile" href="/profiles/"><b>12 Profiles</b></a>
 <a class="tile" href="/authorities/"><b>7 Authorities</b></a><a class="tile" href="/centers/"><b>9 Centers</b></a>
-<a class="tile" href="/gates/"><b>64 Gates</b></a><a class="tile" href="/channels/"><b>36 Channels</b></a></div>
+<a class="tile" href="/gates/"><b>64 Gates</b></a><a class="tile" href="/channels/"><b>36 Channels</b></a>
+<a class="tile" href="/career-blueprint/"><b>Career by Type</b></a><a class="tile" href="/compare/mbti/"><b>Human Design vs MBTI</b></a><a class="tile" href="/compare/astrology/"><b>Human Design vs Astrology</b></a></div>
 <h2>Types</h2><div class="grid">{type_cards}</div>""")
 add("/no-email-generator/","Human Design Chart Without Email — Free Generator",
  "Generate your Human Design chart without giving an email address. Full bodygraph, calculated in your browser.",
  f"""<h1>Human Design Chart — No Email</h1><p class="lede">Most chart sites trade your chart for your inbox. This one does not: full bodygraph, no email, no account.</p>{FORM}""")
+# UNKNOWN BIRTH TIME stability checker (2026-12-31)
+add("/unknown-birth-time/","Human Design Without Birth Time — Stability Checker",
+ "Don't know your birth time? Scan your whole birth day every 10 minutes and see if your Human Design type, profile and authority hold — or flip at a specific hour. Free, no email.",
+ """<section class="hero"><div class="hero-copy">
+<p class="eyebrow">Free · No email · Honest answer, not a noon guess</p>
+<h1>Human Design Without a Birth Time</h1>
+<p class="lede">Enter your birth date and place, and we calculate your chart every 10 minutes across the day — so you can see what is actually stable without a birth time, and what is not.</p>
+<ul class="hero-points"><li>144 charts scanned, in your browser</li><li>Type, profile &amp; authority by hour</li><li>No noon guessing</li></ul>
+</div><div class="hero-tool"><form id="unknown-time-form" class="tool">
+<label>Birth date <input type="date" id="udate" required></label>
+<label>Birth place timezone <select id="utz">
+<option value="-8">Los Angeles (UTC-8)</option><option value="-7">Denver / Phoenix (UTC-7)</option>
+<option value="-6">Chicago / Mexico City (UTC-6)</option><option value="-5" selected>New York / Toronto (UTC-5)</option>
+<option value="-4">Atlantic / Santiago (UTC-4)</option><option value="-3">São Paulo / Buenos Aires (UTC-3)</option>
+<option value="0">London / Lisbon (UTC+0)</option><option value="1">Berlin / Paris / Madrid (UTC+1)</option>
+<option value="2">Athens / Cairo / Johannesburg (UTC+2)</option><option value="3">Moscow / Istanbul / Riyadh (UTC+3)</option>
+<option value="4">Dubai (UTC+4)</option><option value="5.5">India (UTC+5:30)</option>
+<option value="7">Bangkok / Jakarta (UTC+7)</option><option value="8">Beijing / Singapore / Perth (UTC+8)</option>
+<option value="9">Tokyo / Seoul (UTC+9)</option><option value="10">Sydney (UTC+10)</option>
+<option value="12">Auckland (UTC+12)</option>
+</select></label>
+<label>What do you know about the time? <select id="uwindow">
+<option value="all" selected>No idea — scan the whole day</option>
+<option value="night">Night (00:00–06:00)</option>
+<option value="morning">Morning (06:00–12:00)</option>
+<option value="afternoon">Afternoon (12:00–18:00)</option>
+<option value="evening">Evening (18:00–24:00)</option>
+<option value="approx">Roughly — within about 2 hours of…</option>
+</select></label>
+<label>Approximate time (only for the “roughly” option) <input type="time" id="uapprox" value="12:00"></label>
+<button type="submit">Check my chart stability</button>
+<p class="fine">Free · no sign-up · no email · calculated locally in your browser. Pick the timezone offset in effect on your birth date — during daylight saving, New York summer is UTC-4, not UTC-5.</p>
+</form></div></section>
+<div id="unknown-result" aria-live="polite"></div>
+<section class="card"><h2>Why “just use noon” is the wrong shortcut</h2>
+<p>Most chart sites, ours included, offer a noon fallback when you tick “I don't know my birth time”. Noon is a reasonable placeholder for a first look — but it is one moment out of 1,440 minutes, and on some birthdays it lands in a minority segment of the day. A chart can be a Projector at 01:00, a Manifesting Generator by breakfast, and a Manifestor by lunch; the noon chart would report only the last of those, with no hint the others existed. That is not a rounding error — type sets your <a href="/types/">strategy</a>, so a wrong type means practising someone else's operating instructions.</p>
+<p>The honest question is not “what is my chart at noon?” but “how much of my birth day gives the same chart?” That is what the scan above answers. If one type and authority cover the whole window, you can read your chart with confidence today. If the day splits, the table shows the exact hours where it flips — which turns a vague worry into a concrete question you can take to a birth certificate, a hospital record, or a parent who remembers “it was definitely before lunch”.</p></section>
+<section class="card"><h2>What actually moves during a birth day</h2>
+<p>Not everything in a chart is equally time-sensitive, and the differences are mechanical, not mystical. The Moon moves about 13° a day — roughly half a degree an hour — so it crosses a <a href="/gates/">gate</a> (5.625° wide) about every 10 hours and a line (0.9375°) about every 1¾ hours. Moon activations are usually the first thing to flip, and because a single gate can complete a <a href="/channels/">channel</a>, a Moon crossing can switch a center on or off and, occasionally, change the type itself.</p>
+<p>The Sun moves just under 1° a day, so its line — the first number of your <a href="/profiles/">profile</a> — changes roughly once a day, and the design Sun (88° of solar arc before birth, the second profile number) moves at the same pace. That is why profile is often less stable than type: many birthdays keep one type all day while the profile ticks from, say, 2/4 to 2/5 in the afternoon. Mercury and Venus move at a degree or so a day and flip gates on a similar timescale; Mars is slower; Jupiter, Saturn and the outer planets barely move within a day, so their gates are effectively fixed for your birth date. The scan uses the same planetary engine as our <a href="/">chart calculator</a> and <a href="/about/">method page</a>, sampled every 10 minutes, so the segments it shows are the real behaviour of that engine — not a statistical guess.</p></section>
+<section class="card"><h2>Reading your result: stable, mostly stable, time-sensitive</h2>
+<p><b>Stable</b> means one type-and-authority combination at every sampled time in your window. Read that chart as yours; only profile lines and individual gates may still vary, and the result lists which centers and channels hold all window. <b>Mostly stable</b> means one combination covers at least three quarters of the window: a sensible working chart, with a named alternative to keep in mind. <b>Time-sensitive</b> means the window contains genuinely different charts in comparable shares — in that case no single chart, noon included, should be treated as “you” yet.</p>
+<p>One caution the percentages need: they are shares of sampled times, not probabilities. Births cluster at certain hours, inductions and caesareans follow hospital schedules, and your family may know more than “sometime that day” even if nobody wrote the time down. A type covering 30% of the day is not a 30% chance — it is a segment of hours to confirm or rule out.</p></section>
+<section class="card"><h2>How to narrow an unknown birth time</h2>
+<ol>
+<li><b>Documents first.</b> Birth certificates in many jurisdictions record the time; hospital birth records and baby books often do too. Even “morning” halves the window — re-run the scan on that half.</li>
+<li><b>Family memory second.</b> “Before your father left for work”, “during the evening news”, “the midwife stayed for lunch” — anchor memories like these usually narrow a day to a quarter of it, which is often enough for the scan to settle.</li>
+<li><b>Watch the flip hours.</b> If your day splits at, say, 09:40, you do not need the exact minute — you only need to know which side of 09:40 you were born on. That is a much easier question to answer.</li>
+<li><b>Be careful with rectification.</b> Some practitioners offer to “rectify” a birth time from life events. It can be an interesting conversation, but it is interpretation, not measurement, and it cannot be verified against the sky. We do not sell it, and we would not build a paid report on a rectified time without saying so plainly.</li>
+</ol>
+<p>Once your window is narrow enough that the scan reads stable, run the <a href="/">full free chart</a> at any time inside it. If you then want the written interpretation — strategy in daily life, authority, profile, centers, work and relationships — a single full report is $9.90 one-time, or unlimited with Pro ($6.99/mo or $49/yr). If your day is still time-sensitive, save the money until the window narrows; the free scan is the right tool for now. See <a href="/pricing/">pricing</a> and <a href="/how-to-read-human-design-chart/">how to read your chart</a> when you are ready.</p></section>""",
+ [("Can I get my Human Design chart without a birth time?",
+   "Often, yes — with a caveat. If your type, profile and authority are the same across your whole birth day, a chart calculated at any time that day is your chart for practical purposes. If the day splits into different types, no single chart is reliably yours until the window narrows. The stability checker above tells you which situation you are in, instead of guessing."),
+  ("Is using noon accurate if I don't know my birth time?",
+   "Sometimes, and you cannot tell from the noon chart alone. Noon is one sampled moment; on a split day it may sit in a minority segment. Scan the day first: if noon's type and authority match the whole window, the noon chart is fine. If not, the table shows which hours give which chart."),
+  ("What changes most when birth time is unknown?",
+   "The Moon's gate and line move fastest (a line roughly every 1¾ hours), then the Sun's line — your profile's first number — about once a day. Type changes only when a moving gate completes or breaks a channel that defines a motor center or connects one to the Throat, which is why many birthdays keep one type all day while the profile shifts."),
+  ("My result says time-sensitive. What should I do?",
+   "Narrow the window before settling on a type: check your birth certificate or hospital record, ask family whether it was morning or evening, then re-run the scan on the smaller window. You only need to know which side of a flip hour you were born on — not the exact minute."),
+  ("Are the percentages my probability of being each type?",
+   "No. They are shares of sampled times in the window you chose. Births are not spread evenly across a day, so treat the segments as hours to confirm or rule out, not odds."),
+  ("Is my birth data uploaded?",
+   "No. The scan runs entirely in your browser with the same engine as our chart calculator; your birth date never leaves your device.")])
 add("/career-blueprint/","Human Design Career: Work by Type and Authority",
  "How each Human Design type works best: Generators, Manifesting Generators, Manifestors, Projectors and Reflectors at work.",
  "<h1>Human Design and Career</h1><p class='lede'>Career fit in Human Design starts with type: how your energy engages work, and how you decide about it.</p>"+
@@ -559,7 +662,7 @@ add("/human-design-compatibility-chart/","Human Design Compatibility Chart — F
   ("What is a composite chart?","Two bodygraphs overlaid: centers and channels that switch on when the two people are together, including electromagnetic and compromise themes."),
   ("Do I need both birth times?","Exact times give the most reliable composite. With noon defaults, type-level themes are usually right but gate-level detail can shift.")])
 add("/human-design-type-test/","Human Design Type Test — Find Your Type Free",
- "Free Human Design type test: enter your birth date, time and place to find whether you are a Generator, Manifesting Generator, Manifestor, Projector or Reflector.",
+ "Free Human Design type test: birth date, time and place in — Generator, Manifestor, Projector, Reflector or Manifesting Generator out.",
  f"""<h1>Human Design Type Test</h1><p class="lede">Your type is not a personality quiz result — it is calculated from your birth data. Enter it below and get your type, strategy, authority and profile instantly, free, no email.</p>
 {FORM}
 <section class="card"><h2>The five types you might get</h2><ul>
@@ -614,6 +717,10 @@ from i18n_pages import build as _build_i18n, alternates as _alts
 _build_i18n(add)
 from arcana_pages import build as _build_arcana
 _build_arcana(add)
+from tarot_pages import build as _build_tarot
+_build_tarot(add)
+from karmic_pages import build as _build_karmic
+_build_karmic(add)
 _EN_CORE={"/":"home","/pricing/":"pricing","/types/":"types","/compatibility/":"compat","/what-is-human-design/":"guide"}
 pages=[(p,t,d,b,f,l,(_alts(_EN_CORE[p]) if p in _EN_CORE and not a else a)) for p,t,d,b,f,l,a in pages]
 # WRITE
@@ -628,13 +735,14 @@ for f in ("hd.js","style.css","app.js","account.js","matrix.js","wrangler.toml",
 shutil.copytree(os.path.join(os.path.dirname(OUT),"functions"),os.path.join(OUT,"functions"))
 urls=[p[0] for p in pages if p[0]!="/account/"]
 sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+\
- "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{'2026-12-29' if ('matrix' in u or 'matriz' in u or 'arcana' in u or 'arcanos' in u or u.startswith(('/es/','/pt/','/de/','/fr/','/it/','/nl/','/pl/'))) else ('2026-12-28' if u.startswith(('/gates/','/channels/')) and u not in ('/gates/','/channels/') else '2026-12-26')}</lastmod></url>\n" for u in urls)+"</urlset>\n"
+ "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{'2027-01-02' if u=='/karmic-tail-calculator/' else '2027-01-01' if u in ('/tarot-birth-card-calculator/','/2027-tarot-card-of-the-year/','/rave-new-year-2027/') else '2026-12-31' if u=='/unknown-birth-time/' else '2026-12-29' if ('matrix' in u or 'matriz' in u or 'arcana' in u or 'arcanos' in u or u.startswith(('/es/','/pt/','/de/','/fr/','/it/','/nl/','/pl/'))) else ('2026-12-28' if u.startswith(('/gates/','/channels/')) and u not in ('/gates/','/channels/') else '2026-12-26')}</lastmod></url>\n" for u in urls)+"</urlset>\n"
 open(os.path.join(OUT,"sitemap.xml"),"w").write(sitemap)
-open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n- {BASE}/relationships/\n- {BASE}/parent-child/\n- {BASE}/couple/\n- {BASE}/business-partner/\n- {BASE}/matrix-of-destiny-calculator/\n- {BASE}/es/matriz-del-destino/\n- {BASE}/pt/matriz-do-destino/\n")
+open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {BASE}/sitemap.xml\n")
+open(os.path.join(OUT,"llms.txt"),"w").write(f"# Human Design Chart\nFree Human Design chart calculator, no email. Library: types, profiles, authorities, centers, 64 gates, 36 channels.\n- {BASE}/\n- {BASE}/types/\n- {BASE}/gates/\n- {BASE}/channels/\n- {BASE}/relationships/\n- {BASE}/parent-child/\n- {BASE}/couple/\n- {BASE}/business-partner/\n- {BASE}/unknown-birth-time/\n- {BASE}/matrix-of-destiny-calculator/\n- {BASE}/karmic-tail-calculator/\n- {BASE}/es/matriz-del-destino/\n- {BASE}/pt/matriz-do-destino/\n- {BASE}/tarot-birth-card-calculator/\n- {BASE}/2027-tarot-card-of-the-year/\n- {BASE}/rave-new-year-2027/\n")
 open(os.path.join(OUT,"favicon.svg"),"w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#4a2266"/><path d="M50 8 L92 50 L50 92 L8 50 Z M22 22 H78 V78 H22 Z" fill="none" stroke="#f4c6de" stroke-width="4"/><circle cx="50" cy="50" r="9" fill="#e8c98a"/></svg>')
 blog_redirects="".join(f"/blog/{s} {link} 301\n/blog/{s}/ {link} 301\n" for s,(t,d,link) in BLOG.items())
-open(os.path.join(OUT,"_redirects"),"w").write("/synastry /compatibility/ 301\n/synastry/ /compatibility/ 301\n"+blog_redirects)
+gate_redirects="".join(f"/library/gate-{n} /gates/{n}/ 301\n/library/gate-{n}/ /gates/{n}/ 301\n" for n in range(1,65))
+open(os.path.join(OUT,"_redirects"),"w").write("https://www.humandesignchart.online/* https://humandesignchart.online/:splat 301\n/synastry /compatibility/ 301\n/synastry/ /compatibility/ 301\n"+blog_redirects+gate_redirects+"/favicon.ico /favicon.svg 301\n")  # www->apex actually enforced by functions/_middleware.js
 open(os.path.join(OUT,"404.html"),"w").write(render("/404/","Page Not Found — Human Design Chart","Page not found.",
  "<h1>Page not found</h1><p><a class='cta' href='/'>Get your free chart</a></p>",[]))
 print("pages",len(pages))
