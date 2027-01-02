@@ -118,7 +118,7 @@ REL_CARDS="""<div class="rel-grid">
 # HOME
 type_cards="".join(f'<a class="tile" href="/types/{k}/"><b>{esc(v["name"])}</b><span>{esc(v["share"])} · {esc(v["strategy"])}</span></a>' for k,v in TYPES.items())
 add("/","Free Human Design Chart Calculator — No Email Needed",
- "Free Human Design chart calculator: type, strategy, authority, profile, centers, channels and gates. No email or sign-up — calculated instantly in your browser.",
+ "Free Human Design chart calculator: type, strategy, authority, profile, centers, channels and gates. No email or sign-up — calculated in your browser.",
  f"""<section class="hero"><div class="hero-copy">
 <p class="eyebrow">Free · No email · Instant bodygraph</p>
 <h1>Free Human Design<br>Chart Calculator</h1>
