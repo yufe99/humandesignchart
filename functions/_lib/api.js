@@ -13,6 +13,82 @@
 // key/setup -> store_not_ready; buttons enable only when ready.
 const SITE_ORIGIN = "https://humandesignchart.online";
 const PRICING_PATH = "/pricing/";
+// Public analytics ids/tags mirrored from app.js. CSP is derived from these
+// so production can load the configured Plausible tag plus GTM/Cloudflare
+// when those tags are enabled.
+const ANALYTICS_TAGS = {
+  plausible: { src: "https://plausible.shipsolo.io/js/script.js", domain: "humandesignchart.online" },
+  gtm: null,
+  cloudflare: null,
+};
+const GTM_SCRIPT_HOST = "https://www.googletagmanager.com";
+const GA4_CONNECT_HOSTS = [
+  "https://www.google-analytics.com",
+  "https://region1.google-analytics.com",
+  "https://analytics.google.com",
+];
+const CLOUDFLARE_BEACON_HOST = "https://static.cloudflareinsights.com";
+const CLOUDFLARE_REPORT_HOST = "https://cloudflareinsights.com";
+function originFromUrl(value) {
+  try { return new URL(String(value || "")).origin; } catch { return null; }
+}
+function analyticsCspHosts() {
+  const script = new Set(), connect = new Set(), img = new Set(), frame = new Set();
+  const plausibleOrigin = originFromUrl(ANALYTICS_TAGS?.plausible?.src) || "https://plausible.shipsolo.io";
+  script.add(plausibleOrigin);
+  connect.add(plausibleOrigin);
+  // GTM/GA4 and Cloudflare Web Analytics hosts are allowed when the loader
+  // in app.js is given those tags; keeping the hosts here makes the CSP
+  // ready without a settings API.
+  script.add(GTM_SCRIPT_HOST);
+  frame.add(GTM_SCRIPT_HOST);
+  connect.add(GTM_SCRIPT_HOST);
+  for (const host of GA4_CONNECT_HOSTS) connect.add(host);
+  img.add("https://www.google-analytics.com");
+  script.add(CLOUDFLARE_BEACON_HOST);
+  connect.add(CLOUDFLARE_BEACON_HOST);
+  connect.add(CLOUDFLARE_REPORT_HOST);
+  img.add(CLOUDFLARE_REPORT_HOST);
+  return { script: [...script], connect: [...connect], img: [...img], frame: [...frame] };
+}
+function buildProductionCsp(existing) {
+  const hosts = analyticsCspHosts();
+  const directives = new Map();
+  if (existing) {
+    for (const part of String(existing).split(";")) {
+      const tokens = part.trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) continue;
+      const name = tokens.shift().toLowerCase();
+      directives.set(name, tokens);
+    }
+  } else {
+    directives.set("default-src", ["'self'"]);
+    directives.set("base-uri", ["'self'"]);
+    directives.set("object-src", ["'none'"]);
+    directives.set("frame-ancestors", ["'self'"]);
+    directives.set("script-src", ["'self'", "'unsafe-inline'"]);
+    directives.set("style-src", ["'self'", "'unsafe-inline'"]);
+    directives.set("img-src", ["'self'", "data:"]);
+    directives.set("connect-src", ["'self'"]);
+    directives.set("font-src", ["'self'", "data:"]);
+    directives.set("frame-src", ["'self'"]);
+  }
+  const ensure = (name, values) => {
+    if (!directives.has(name)) directives.set(name, []);
+    const list = directives.get(name);
+    for (const value of values) if (!list.includes(value)) list.push(value);
+  };
+  ensure("script-src", hosts.script);
+  ensure("connect-src", hosts.connect);
+  ensure("img-src", hosts.img);
+  ensure("frame-src", hosts.frame);
+  return [...directives.entries()].map(([name, values]) => [name, ...values].join(" ")).join("; ");
+}
+function withProductionCsp(response) {
+  const headers = new Headers(response.headers);
+  headers.set("content-security-policy", buildProductionCsp(headers.get("content-security-policy")));
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 const WAFFO_SUCCESS_URL = `${SITE_ORIGIN}/account/?waffo_success=1`;
 const WAFFO_WEBHOOK_URL = `${SITE_ORIGIN}/api/waffo/webhook`;
 const REPORT_KINDS = ["parent-child", "couple", "business-partner", "personal"];
@@ -720,7 +796,7 @@ async function siteEvents(request, env) {
   }
 }
 
-export async function handleApi(request, env) {
+async function handleApiInner(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/api/_site/events") return siteEvents(request, env);
@@ -739,4 +815,9 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/reconcile" || path === "/api/waffo/reconcile") return waffoReconcile(request, env);
   if (path === "/api/pay/cancel" || path === "/api/waffo/cancel-subscription") return waffoCancel(request, env);
   return json({ error: "not_found" }, 404);
+}
+
+export async function handleApi(request, env) {
+  const response = await handleApiInner(request, env);
+  return withProductionCsp(response);
 }
